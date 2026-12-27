@@ -86,12 +86,23 @@ function linkRules(): void {
   }
 }
 
+// The plugin was called "harness" before it became "hstack". Failures are ignored: on a fresh machine nothing is installed.
+function removeLegacyPlugin(): void {
+  for (const args of [
+    ["plugin", "uninstall", "--keep-data", "harness@claude-harness"],
+    ["plugin", "marketplace", "remove", "claude-harness"],
+  ]) {
+    spawnSync("claude", args, { stdio: "ignore" });
+  }
+}
+
 mkdirSync(claudeHome, { recursive: true });
 mergeSettings();
 linkRules();
 if (!settingsOnly) {
   run("bun", ["install"], join(repo, "harness"));
+  removeLegacyPlugin();
   run("claude", ["plugin", "marketplace", "add", repo]);
-  run("claude", ["plugin", "install", "harness@claude-harness"]);
+  run("claude", ["plugin", "install", "hstack@hstack"]);
   run("bun", ["collector/service/install.ts"], join(repo, "harness"));
 }

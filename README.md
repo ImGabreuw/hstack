@@ -1,4 +1,4 @@
-# claude-harness
+# hstack
 
 My personal Claude Code setup as a plugin, shared between Linux and macOS: agents, skills, hooks, rules, a local
 telemetry collector and the Explorer that shows the collected usage. Machine-specific configuration, such as
@@ -18,7 +18,7 @@ The script is safe to re-run. It:
 
 1. Adds the OTEL variables and the status line to `~/.claude/settings.json`, keeping any value already there.
 2. Links `~/.claude/rules/harness` to `rules/`, because plugins cannot ship rules.
-3. Installs the dependencies and the `harness@claude-harness` plugin.
+3. Installs the dependencies and the `hstack@hstack` plugin. It also removes the older `harness@claude-harness` install, if present.
 4. Installs the collector service (systemd on Linux, launchd on macOS).
 
 ## Layout
@@ -39,8 +39,8 @@ After you change something on one machine, commit and push. On the other machine
 
 ```sh
 git pull
-claude plugin marketplace update claude-harness
-claude plugin update harness@claude-harness
+claude plugin marketplace update hstack
+claude plugin update hstack@hstack
 ```
 
 Claude Code installs a copy of the plugin, so raise `version` in `.claude-plugin/plugin.json` with each change to

@@ -5,11 +5,10 @@ import { Icon } from '../../components/ui/icon.tsx';
 import {
   componentObservations,
   defaultFilters,
+  knowledgeGraph,
   degrees,
   disambiguateLabels,
   filterGraph,
-  viewGraph,
-  type GraphViewId,
 } from '../../lib/graph-model.ts';
 import type { Graph, GraphNode } from '../../lib/graph-types.ts';
 import { GraphCanvas } from './graph-canvas.tsx';
@@ -42,13 +41,11 @@ function radius(
 export function GraphView({
   graph: scanned,
   usage,
-  view,
 }: {
   graph: Graph;
   usage: Usage | null;
-  view: GraphViewId;
 }) {
-  const [filters, setFilters] = useState(() => defaultFilters(view));
+  const [filters, setFilters] = useState(defaultFilters);
   const [settings, setSettings] = useState(defaultSettings);
   const [panel, setPanel] = useState<Panel>('none');
   const [details, setDetails] = useState<Details>(closed);
@@ -59,8 +56,8 @@ export function GraphView({
     [scanned, usage],
   );
   const graph = useMemo(
-    () => viewGraph(disambiguateLabels(scanned), view),
-    [scanned, view],
+    () => knowledgeGraph(disambiguateLabels(scanned)),
+    [scanned],
   );
   const visible = useMemo(() => filterGraph(graph, filters), [graph, filters]);
   const nodes = useMemo(() => {
@@ -202,7 +199,7 @@ export function GraphView({
         className="pointer-events-none absolute bottom-3 right-3 text-xs tabular-nums text-muted-foreground"
         data-testid="graph-count"
       >
-        {view === 'knowledge' && memories === 0 && 'No memory notes yet · '}
+        {memories === 0 && 'No memory notes yet · '}
         {visible.nodes.length} nodes · {visible.edges.length} links
       </p>
 

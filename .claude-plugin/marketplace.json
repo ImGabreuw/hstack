@@ -1,12 +1,12 @@
 {
-  "name": "claude-harness",
+  "name": "hstack",
   "description": "Personal harness marketplace",
   "owner": {
     "name": "ImGabreuw"
   },
   "plugins": [
     {
-      "name": "harness",
+      "name": "hstack",
       "source": "./",
       "description": "Agents, skills, hooks and local usage monitoring."
     }

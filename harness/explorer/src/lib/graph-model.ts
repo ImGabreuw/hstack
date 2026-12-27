@@ -8,62 +8,23 @@ import type {
 import type { Usage } from '@harness/contracts/usage';
 import { rowText } from '../types.ts';
 
-export type GraphViewId = 'knowledge' | 'automations';
-
-type ViewDefinition = {
-  label: string;
-  edgeTypes: readonly GraphEdgeType[];
-  owns: (node: GraphNode) => boolean;
-  showOrphans: boolean;
-};
-
-export const graphViews: Record<GraphViewId, ViewDefinition> = {
-  knowledge: {
-    label: 'Knowledge',
-    edgeTypes: ['references', 'includes', 'preloads', 'bundles'],
-    owns: ({ id, type }) =>
-      ['instruction', 'rule', 'skill', 'agent', 'command', 'memory'].includes(
-        type,
-      ) ||
-      (type === 'resource' && id.endsWith('.md') && !id.startsWith('harness/')),
-    // Most notes stand alone, so hiding them would hide the knowledge base.
-    showOrphans: true,
-  },
-  automations: {
-    label: 'Automations',
-    edgeTypes: ['registers', 'triggers', 'dispatches', 'imports'],
-    owns: ({ type }) =>
-      ['settings', 'event', 'dispatcher', 'handler', 'module'].includes(type),
-    showOrphans: false,
-  },
-};
-
-export function parseViewId(value: unknown): GraphViewId {
-  return value === 'automations' ? 'automations' : 'knowledge';
-}
-
 /**
- * The part of the graph one view is about. It also takes in hooks that point
- * outside the scope and the skills or agents that register their own hooks.
+ * The whole scan as one knowledge graph. The runtime hub is dropped: it links
+ * every rule and skill to Claude Code, which turns the graph into a star.
  */
-export function viewGraph(graph: Graph, view: GraphViewId): Graph {
-  const { edgeTypes, owns } = graphViews[view];
-  const relevant = graph.edges.filter((edge) => edgeTypes.includes(edge.type));
-  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
-  const included = new Set(graph.nodes.filter(owns).map((node) => node.id));
-  for (const { source, target, type } of relevant) {
-    if (type === 'registers') included.add(source);
-    if (included.has(source) && byId.get(target)?.type === 'external')
-      included.add(target);
-  }
-  // Events come before their triggers in the edge list, so one pass is enough.
+export function knowledgeGraph(graph: Graph): Graph {
+  const hub = new Set(
+    graph.nodes
+      .filter((node) => node.type === 'runtime')
+      .map((node) => node.id),
+  );
 
   return {
-    nodes: graph.nodes.filter((node) => included.has(node.id)),
-    edges: relevant.filter(
-      (edge) => included.has(edge.source) && included.has(edge.target),
+    nodes: graph.nodes.filter((node) => !hub.has(node.id)),
+    edges: graph.edges.filter(
+      (edge) => !hub.has(edge.source) && !hub.has(edge.target),
     ),
-    diagnostics: graph.diagnostics.filter(({ file }) => included.has(file)),
+    diagnostics: graph.diagnostics,
   };
 }
 
@@ -75,14 +36,13 @@ export type GraphFilters = {
   depth: number;
 };
 
-export function defaultFilters(view: GraphViewId): GraphFilters {
-  return {
-    hiddenTypes: new Set(),
-    orphans: graphViews[view].showOrphans,
-    focus: null,
-    depth: 1,
-  };
-}
+export const defaultFilters: GraphFilters = {
+  hiddenTypes: new Set(),
+  // Unconnected files are hidden by default; the toggle shows them.
+  orphans: false,
+  focus: null,
+  depth: 1,
+};
 
 export function neighbourhood(
   edges: readonly Pick<GraphEdge, 'source' | 'target'>[],

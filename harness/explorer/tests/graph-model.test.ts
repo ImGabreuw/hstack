@@ -5,7 +5,7 @@ import {
   filterGraph,
   relationsOf,
   searchNodes,
-  viewGraph,
+  knowledgeGraph,
 } from '../src/lib/graph-model.ts';
 import type {
   Graph,
@@ -44,7 +44,7 @@ const graph: Graph = {
 const ids = (view: { nodes: { id: string }[] }) =>
   view.nodes.map((n) => n.id).sort();
 
-test('each view keeps its own nodes and links', () => {
+test('the knowledge graph keeps every file and drops only the runtime hub', () => {
   const mixed: Graph = {
     nodes: [
       node('r'),
@@ -52,23 +52,26 @@ test('each view keeps its own nodes and links', () => {
       node('claude', 'runtime'),
       node('e', 'event'),
       node('h', 'handler'),
-      node('x', 'external'),
     ],
     edges: [
       edge('r', 's'),
       edge('claude', 'r', 'loads'),
       edge('s', 'e', 'registers'),
       edge('e', 'h', 'triggers'),
-      edge('e', 'x', 'triggers'),
     ],
     diagnostics: [],
   };
-  expect(ids(viewGraph(mixed, 'knowledge'))).toEqual(['r', 's']);
-  expect(ids(viewGraph(mixed, 'automations'))).toEqual(['e', 'h', 's', 'x']);
+  const view = knowledgeGraph(mixed);
+  expect(ids(view)).toEqual(['e', 'h', 'r', 's']);
+  expect(view.edges.map((e) => e.type).sort()).toEqual([
+    'references',
+    'registers',
+    'triggers',
+  ]);
 });
 
 test('orphans can be hidden', () => {
-  const filters = defaultFilters('knowledge');
+  const filters = { ...defaultFilters, orphans: true };
   expect(ids(filterGraph(graph, filters))).toContain('lonely');
   expect(ids(filterGraph(graph, { ...filters, orphans: false }))).not.toContain(
     'lonely',
@@ -77,7 +80,7 @@ test('orphans can be hidden', () => {
 
 test('local graph follows the depth, even when the focused type is hidden', () => {
   const filters = {
-    ...defaultFilters('knowledge'),
+    ...defaultFilters,
     focus: 'a',
     hiddenTypes: new Set<GraphNodeType>(['rule']),
   };

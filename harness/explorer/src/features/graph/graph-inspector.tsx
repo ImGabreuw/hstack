@@ -131,7 +131,7 @@ function Overview({ graph, onOpen }: Pick<Props, 'graph' | 'onOpen'>) {
       <h3 className="font-semibold">Overview</h3>
       <p className="mt-1 text-sm text-muted-foreground">
         {fmt(graph.nodes.length)} files and components,{' '}
-        {fmt(graph.edges.length)} relations in this view.
+        {fmt(graph.edges.length)} relations.
       </p>
       <Heading>Most connected</Heading>
       {mostConnected(graph).map(({ node, count }) => (

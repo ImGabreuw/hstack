@@ -1,6 +1,6 @@
 {
-  "name": "harness",
-  "version": "0.1.0",
+  "name": "hstack",
+  "version": "0.2.0",
   "description": "Personal Claude Code harness: agents, skills, hooks and local usage monitoring.",
   "author": {
     "name": "ImGabreuw"

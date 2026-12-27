@@ -55,14 +55,7 @@ A extração de relações reconhece links Markdown, wikilinks, imports de instr
 
 As relações de hooks vêm do registro literal em `settings.json` e das chamadas literais que o scanner reconhece nos dispatchers. Se uma mudança de runtime introduzir outro formato de registro, atualize `scanner/extractors/` e os testes do scanner. Não infira a execução de chamadas dinâmicas.
 
-A página do grafo tem dois pontos de vista, escolhidos por `?view=`. `graphViews`, em `lib/graph-model.ts`, define os nós e as relações de cada um:
-
-| Visão | Nós | Relações |
-| --- | --- | --- |
-| `knowledge` (padrão) | instruções, rules, skills, agents, commands, memória e Markdown empacotado | `references`, `includes`, `preloads`, `bundles` |
-| `automations` | `settings.json`, eventos, dispatchers, handlers, módulos e quem registra hooks | `registers`, `triggers`, `dispatches`, `imports` |
-
-As relações com o nó de runtime (`loads`, `available`) ficam fora das duas, porque ligavam quase tudo a um só ponto. O scanner lê a memória persistente em `projects/*/memory/` e não abre o restante de `projects/`, onde ficam os transcripts. Uma skill tem relação `bundles` com os arquivos do seu diretório.
+A página do grafo mostra um único grafo de conhecimento com todos os arquivos e relações do scanner. `knowledgeGraph`, em `lib/graph-model.ts`, remove apenas o nó de runtime (`runtime:claude`), que ligaria cada rule e skill ao Claude Code e transformaria o grafo em uma estrela. Os tipos de nó (rules, skills, memória, eventos, hooks, módulos) são filtros na própria página. Por padrão, arquivos sem relação ficam ocultos, e o botão "Orphans" os mostra. O scanner lê a memória persistente em `projects/*/memory/` e não abre o restante de `projects/`, onde ficam os transcripts. Uma skill tem relação `bundles` com os arquivos do seu diretório.
 
 O desenho segue o grafo do Obsidian: `features/graph/scene.ts` roda a simulação de forças (`d3-force`) em um canvas, com zoom, arrasto e destaque de vizinhos. O React só entrega dados e opções à cena. Os nós mantêm a posição quando o polling atualiza o grafo.
 

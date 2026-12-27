@@ -27,10 +27,10 @@ export const defaultSettings: Settings = {
   textFade: 0.9,
   nodeSize: 1,
   linkWidth: 1,
-  center: 0.07,
-  repel: 160,
+  center: 0.05,
+  repel: 320,
   linkForce: 0.5,
-  linkDistance: 60,
+  linkDistance: 110,
   arrows: false,
   sizeBy: 'links',
 };

@@ -132,7 +132,7 @@ export function createScene(canvas: HTMLCanvasElement, handlers: Handlers) {
       .force('y', forceY<Body>(0).strength(center))
       .force(
         'collide',
-        forceCollide<Body>((body) => body.radius + 3),
+        forceCollide<Body>((body) => body.radius + 9),
       )
       .force(
         'link',
