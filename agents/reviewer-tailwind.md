@@ -17,7 +17,7 @@ React behavior and ARIA semantics belong to `reviewer-react`. Types belong to `r
 
 ## Steps
 
-1. Read `~/.claude/rules/coding/tailwind-v4.md`. It is the standard you review against.
+1. Read `~/.claude/rules/harness/coding/tailwind-v4.md`. It is the standard you review against.
 2. Confirm the project uses Tailwind 4 from `package.json`. If it does not, say so and stop.
 3. Set the scope. Use the files the caller named. Otherwise use `git diff` (staged, then unstaged) or the PR base branch. Without git, ask the caller for files and stop.
    Exclude shadcn/ui components from the scope, even when the caller's diff includes them. They are the files under the `ui` alias in `components.json`. Read them for context, but report no findings on them. Name the skipped files in the output.

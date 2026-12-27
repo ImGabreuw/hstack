@@ -51,35 +51,15 @@ Para desligar também o envio de telemetria pelo Claude Code, defina `CLAUDE_COD
 
 ## Como usar no Claude Code
 
-1. Instale Bun 1.4.5 ou posterior. Instale Node.js 24 ou posterior para usar o Explorer.
-2. Mantenha `harness/` dentro do diretório de configuração do Claude Code. O padrão é `~/.claude`.
-3. Instale as dependências do harness:
-
-   ```sh
-   cd "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/harness"
-   bun install --frozen-lockfile
-   ```
-
-4. Confirme que `settings.json`, no diretório de configuração do Claude Code, contém o registro de hooks deste repositório. Os comandos do registro apontam para `harness/scripts/hooks` e executam os arquivos com Bun.
-5. Inicie Claude Code no projeto com `claude`. Os hooks rodam automaticamente nos eventos registrados em `settings.json`.
-
-Se você usa outro diretório de configuração, defina `CLAUDE_CONFIG_DIR` antes de iniciar Claude Code. Mantenha `settings.json` e `harness/` nesse diretório.
+Siga a instalação em [README.md](../README.md). Os hooks chegam pelo plugin (`hooks/hooks.json`) e rodam automaticamente. O `setup/setup.ts` adiciona as variáveis OTEL ao `settings.json` e instala o coletor como serviço.
 
 ### Coletar e consultar telemetria
 
-O coletor não inicia junto com Claude Code. Para coletar telemetria, execute este comando na pasta `harness` e mantenha o processo ativo:
+O coletor roda como serviço do usuário, instalado por `bun run collector:install`. Para abrir o Explorer, execute na pasta `harness`:
 
 ```sh
-bun run collector
+bun run explorer:open
 ```
-
-Em outro terminal, inicie o Explorer:
-
-```sh
-bun run explorer
-```
-
-Abra <http://127.0.0.1:4173> no navegador. O `settings.json` deste repositório já configura o Claude Code para enviar logs ao coletor local na porta `4318`.
 
 ## Arquitetura
 
