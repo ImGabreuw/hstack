@@ -1,0 +1,13 @@
+{
+  "name": "@harness/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./protocol": "./src/protocol.ts",
+    "./session": "./src/session.ts",
+    "./summary": "./src/summary.ts",
+    "./telemetry": "./src/telemetry.ts",
+    "./usage": "./src/usage.ts"
+  }
+}

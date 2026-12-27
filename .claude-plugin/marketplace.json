@@ -1,0 +1,14 @@
+{
+  "name": "claude-harness",
+  "description": "Personal harness marketplace",
+  "owner": {
+    "name": "ImGabreuw"
+  },
+  "plugins": [
+    {
+      "name": "harness",
+      "source": "./",
+      "description": "Agents, skills, hooks and local usage monitoring."
+    }
+  ]
+}

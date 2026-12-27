@@ -1,0 +1,11 @@
+node_modules/
+.bun-install/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+*.sqlite*
+*.log
+.env
+.audit/
+.claude/settings.local.json

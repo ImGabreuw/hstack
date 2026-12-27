@@ -1,0 +1,11 @@
+node_modules/
+.bun-install/
+.next/
+out/
+*.tsbuildinfo
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env
+coverage/
+.audit/

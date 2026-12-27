@@ -1,0 +1,47 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@harness/contracts/*": [
+        "./packages/contracts/src/*"
+      ],
+      "@harness/storage/*": [
+        "./packages/storage/src/*"
+      ],
+      "@harness/utils/*": [
+        "./packages/utils/src/*"
+      ]
+    }
+  },
+  "include": [
+    "scripts/**/*.ts",
+    "collector/**/*.ts",
+    "packages/**/*.ts"
+  ],
+  "exclude": [
+    "**/tests/**",
+    "explorer",
+    "node_modules"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "harness",
+  "version": "0.1.0",
+  "description": "Personal Claude Code harness: agents, skills, hooks and local usage monitoring.",
+  "author": {
+    "name": "ImGabreuw"
+  },
+  "license": "MIT"
+}
