@@ -1,6 +1,6 @@
 # Arquitetura do Explorer
 
-Este documento registra os limites e as decisões do Explorer. Use-o ao alterar a leitura de arquivos, as rotas, o modelo do grafo, as consultas de uso ou a interface. Os caminhos de código são relativos a `hstack/`.
+Este documento registra os limites e as decisões do Explorer. Use-o ao alterar a leitura de arquivos, as rotas, o modelo do grafo, as consultas de uso ou a interface. Os caminhos de código são relativos a `internal/`.
 
 ## Responsabilidade e fluxo de dados
 
@@ -49,7 +49,7 @@ flowchart LR
 | O detalhe da sessão é uma linha do tempo de telemetria. | `GET /api/session` monta a timeline a partir de `telemetry_events` e `model_requests`. A interface mostra uma tabela agrupada por turno, com uma linha por atividade: tipo, nome, início e duração (medidos a partir do começo da sessão) e status. Cada turno expande e recolhe. `timelineRows` monta as linhas e `timelineTree` agrupa cada turno como linha-pai. A tabela usa o TanStack Table v9 (`tableFeatures` com sorting, column filtering e expanded row model), no padrão do Data Table do shadcn: `column.toggleSorting` no cabeçalho e `column.setFilterValue` nos filtros. `filterFromLeafRows` mantém um turno quando uma de suas atividades casa, e a ordenação vale dentro de cada turno. Texto de comando não é armazenado, então a timeline mostra só o nome da ferramenta. |
 | A interface valida respostas antes de renderizar. | Atualize `explorer/src/request.ts` quando o formato da API mudar. Preserve estados de carregamento, erro e dados antigos no hook de polling. |
 
-O scanner percorre `CLAUDE.md`, `settings.json`, `rules/`, `skills/`, `agents/`, `commands/`, `hstack/scripts/` e `projects/*/memory/`. Ele cria nós para arquivos Markdown, TypeScript, JSON, YAML, texto e shell de até 1 MiB. Arquivos maiores viram um diagnóstico. Uma falha em um extrator vira diagnóstico daquele arquivo, sem derrubar o grafo. Um link para um arquivo que existe fora do escopo não gera relação nem diagnóstico.
+O scanner percorre `CLAUDE.md`, `settings.json`, `rules/`, `skills/`, `agents/`, `commands/`, `internal/scripts/` e `projects/*/memory/`. Ele cria nós para arquivos Markdown, TypeScript, JSON, YAML, texto e shell de até 1 MiB. Arquivos maiores viram um diagnóstico. Uma falha em um extrator vira diagnóstico daquele arquivo, sem derrubar o grafo. Um link para um arquivo que existe fora do escopo não gera relação nem diagnóstico.
 
 A extração de relações reconhece links Markdown, wikilinks, imports de instrução e metadados YAML do cabeçalho Markdown. Ela também lê o registro de hooks em `settings.json` e imports literais de TypeScript. O scanner registra referências ausentes e ambíguas como diagnósticos.
 
@@ -76,7 +76,7 @@ O desenho segue o grafo do Obsidian: `features/graph/scene.ts` roda a simulaçã
 
 ## Executar e verificar
 
-Execute os comandos na raiz `hstack/`. O Explorer usa Node.js 24 ou posterior e escuta em `127.0.0.1:4173` por padrão. `HSTACK_EXPLORER_PORT` altera a porta.
+Execute os comandos na raiz `internal/`. O Explorer usa Node.js 24 ou posterior e escuta em `127.0.0.1:4173` por padrão. `HSTACK_EXPLORER_PORT` altera a porta.
 
 ```sh
 bun run explorer

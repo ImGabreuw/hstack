@@ -22,10 +22,13 @@ function fakePlugin(version: string): string {
   const root = join(mkdtempSync(join(tmpdir(), 'hstack-plugin-')), version);
   mkdirSync(join(root, 'rules', 'workflow'), { recursive: true });
   writeFileSync(join(root, 'rules', 'workflow', 'x.md'), '# rule\n');
-  mkdirSync(join(root, 'hstack', 'scripts', 'status-line'), {
+  mkdirSync(join(root, 'internal', 'scripts', 'status-line'), {
     recursive: true,
   });
-  writeFileSync(join(root, 'hstack', 'scripts', 'status-line', 'index.ts'), '');
+  writeFileSync(
+    join(root, 'internal', 'scripts', 'status-line', 'index.ts'),
+    '',
+  );
   return root;
 }
 
@@ -94,7 +97,8 @@ describe('setup', () => {
     const home = fakeClaudeHome({
       statusLine: {
         type: 'command',
-        command: 'exec bun "/old/checkout/hstack/scripts/status-line/index.ts"',
+        command:
+          'exec bun "/old/checkout/internal/scripts/status-line/index.ts"',
       },
     });
     configure(plugin, home);

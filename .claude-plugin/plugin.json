@@ -1,6 +1,6 @@
 {
   "name": "hstack",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Personal Claude Code setup: agents, skills, hooks and local usage monitoring.",
   "author": {
     "name": "ImGabreuw"

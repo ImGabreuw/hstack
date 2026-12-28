@@ -29,7 +29,7 @@ const classifications: readonly Classification[] = [
       id.includes('/hooks/') && basename(id).startsWith('dispatch-'),
   },
   { type: 'handler', matches: (id) => id.includes('/hooks/') },
-  { type: 'module', matches: (id) => id.startsWith('hstack/scripts/') },
+  { type: 'module', matches: (id) => id.startsWith('internal/scripts/') },
 ];
 
 export function classify(id: string): GraphNodeType {

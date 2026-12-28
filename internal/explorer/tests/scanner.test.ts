@@ -72,7 +72,7 @@ test('scanner reports missing targets but not files that exist outside the scope
 });
 
 test('scanner links hooks, dispatch calls and frontmatter behind a BOM', () => {
-  const hooks = 'hstack/scripts/hooks/stop';
+  const hooks = 'internal/scripts/hooks/stop';
   const root = fixture({
     'settings.json': JSON.stringify({
       hooks: {

@@ -18,7 +18,7 @@ function hookCondition(
 
 function handlerNode(graph: GraphBuilder, hook: Record<string, unknown>) {
   const command = typeof hook.command === 'string' ? hook.command : '';
-  const script = command.match(/hstack\/scripts\/[^"'\s]+\.ts/)?.[0];
+  const script = command.match(/internal\/scripts\/[^"'\s]+\.ts/)?.[0];
   if (script && graph.node(script)) return script;
 
   return graph.addVirtualNode(

@@ -30,7 +30,7 @@ export function installedPluginRoot(
   }
   for (const part of [
     'rules',
-    join('hstack', 'scripts', 'status-line', 'index.ts'),
+    join('internal', 'scripts', 'status-line', 'index.ts'),
   ]) {
     if (!existsSync(join(entry.installPath, part))) {
       throw new Error(`${entry.installPath} has no ${part}`);

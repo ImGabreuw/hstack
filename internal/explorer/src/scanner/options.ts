@@ -21,7 +21,7 @@ export const defaultOptions: ScanOptions = {
     'skills',
     'agents',
     'commands',
-    'hstack/scripts',
+    'internal/scripts',
   ],
   memoryRoot: 'projects',
   excluded: new Set([

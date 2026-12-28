@@ -27,7 +27,7 @@ const template: Template = JSON.parse(
 const hstackStatusLine = /scripts\/status-line\/index\.ts"?$/;
 
 export function statusLineCommand(pluginRoot: string): string {
-  return `exec bun "${pluginRoot}/hstack/scripts/status-line/index.ts"`;
+  return `exec bun "${pluginRoot}/internal/scripts/status-line/index.ts"`;
 }
 
 // Computes the new settings.json and lists what conflicts with it. Writes nothing.

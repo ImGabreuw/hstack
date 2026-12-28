@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const root = resolve(
-  // Next.js runs with hstack/explorer as its working directory.
+  // Next.js runs with internal/explorer as its working directory.
   process.env.HSTACK_GRAPH_ROOT ?? resolve(process.cwd(), '../..'),
 );
 

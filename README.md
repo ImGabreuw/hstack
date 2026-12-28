@@ -28,7 +28,7 @@ bun setup/setup.ts
 ```
 
 Raise `version` in `.claude-plugin/plugin.json` with each change to `agents/`, `skills/`, `hooks/`, `rules/` or
-`hstack/scripts/`. Restart Claude Code after an update.
+`internal/scripts/`. Restart Claude Code after an update.
 
 ## What `setup/setup.ts` does
 
@@ -57,8 +57,8 @@ Before the first change to `settings.json`, the original file is copied to `sett
 | `.claude-plugin/` | Plugin and marketplace manifests |
 | `agents/`, `skills/`, `hooks/`, `rules/` | Plugin components |
 | `setup/` | Install and update script, and the settings it writes |
-| `hstack/scripts/hooks/` | Hook scripts |
-| `hstack/collector/`, `hstack/explorer/`, `hstack/packages/` | Collector, Explorer and shared packages |
+| `internal/scripts/hooks/` | Hook scripts |
+| `internal/collector/`, `internal/explorer/`, `internal/packages/` | Collector, Explorer and shared packages |
 
 Collected data lives in `~/.local/state/hstack-bun`, outside the repository.
 

@@ -20,7 +20,7 @@ import { linkRules } from './rules.ts';
 import { run } from './run.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const hstack = join(repo, 'hstack');
+const internal = join(repo, 'internal');
 const claudeHome = resolve(
   process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'),
 );
@@ -48,7 +48,9 @@ let plan: SettingsPlan;
 await step(`${PLUGIN} ${version} is installed and enabled`, () => {
   pluginRoot = installedPluginRoot(claudeHome, version);
 });
-await step('dependencies are installed', () => run('bun', ['install'], hstack));
+await step('dependencies are installed', () =>
+  run('bun', ['install'], internal),
+);
 await step('settings.json has no conflicting values', () => {
   plan = mergeSettings(pluginRoot, claudeHome);
   if (plan.conflicts.length > 0) throw new Error(plan.conflicts.join('\n'));
@@ -61,12 +63,12 @@ await step('settings.json is written and verified', () => {
 await step('status line runs', () =>
   run(
     'bun',
-    [join(pluginRoot, 'hstack/scripts/status-line/index.ts')],
-    hstack,
+    [join(pluginRoot, 'internal/scripts/status-line/index.ts')],
+    internal,
     '{}',
   ),
 );
-await step('collector service is installed', () => installCollector(hstack));
+await step('collector service is installed', () => installCollector(internal));
 await step(`collector answers on port ${port}`, () => waitForCollector(port));
 
 console.log(`hstack ${version} is configured.`);

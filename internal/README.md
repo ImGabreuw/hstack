@@ -55,7 +55,7 @@ Siga a instalação em [README.md](../README.md). Os hooks chegam pelo plugin (`
 
 ### Coletar e consultar telemetria
 
-O coletor roda como serviço do usuário, instalado por `bun run collector:install`. Para abrir o Explorer, execute na pasta `hstack`:
+O coletor roda como serviço do usuário, instalado por `bun run collector:install`. Para abrir o Explorer, execute na pasta `internal`:
 
 ```sh
 bun run explorer:open

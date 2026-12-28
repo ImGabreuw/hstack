@@ -40,7 +40,7 @@ function notify(event: MonitorEvent, snapshot: CollectorSnapshot): void {
   if (event === 'down' && snapshot.status === 'down') {
     toast.error('Collector is down', {
       id: ALERT_ID,
-      description: `${CONSECUTIVE_FAILURES_BEFORE_ALERT} failed checks in a row: ${snapshot.reason}. See hstack/collector/README.md to read the logs.`,
+      description: `${CONSECUTIVE_FAILURES_BEFORE_ALERT} failed checks in a row: ${snapshot.reason}. See internal/collector/README.md to read the logs.`,
       duration: Number.POSITIVE_INFINITY,
     });
   }

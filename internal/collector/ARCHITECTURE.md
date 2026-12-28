@@ -1,6 +1,6 @@
 # Arquitetura do collector
 
-Este documento registra os limites e as decisões do coletor de telemetria. Use-o ao alterar a entrada OTLP, o armazenamento ou a captura feita pelos hooks. Os caminhos de código são relativos a `hstack/`.
+Este documento registra os limites e as decisões do coletor de telemetria. Use-o ao alterar a entrada OTLP, o armazenamento ou a captura feita pelos hooks. Os caminhos de código são relativos a `internal/`.
 
 ## Responsabilidade e fluxo de dados
 
@@ -66,7 +66,7 @@ Ao persistir um campo novo, revise o contrato, a normalização, o esquema, a gr
 
 ## Executar e verificar
 
-Execute os comandos na raiz `hstack/`. O collector escuta em `127.0.0.1:4318` por padrão. Se você alterar `HSTACK_COLLECTOR_PORT`, altere também `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`.
+Execute os comandos na raiz `internal/`. O collector escuta em `127.0.0.1:4318` por padrão. Se você alterar `HSTACK_COLLECTOR_PORT`, altere também `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`.
 
 ```sh
 bun run collector

@@ -1,6 +1,6 @@
 # Arquitetura dos scripts
 
-Este documento registra as decisões dos hooks do Claude Code e do runtime que os executa. Use-o antes de alterar eventos, políticas, dispatchers, memória ou telemetria. Os caminhos de código são relativos a `hstack/`.
+Este documento registra as decisões dos hooks do Claude Code e do runtime que os executa. Use-o antes de alterar eventos, políticas, dispatchers, memória ou telemetria. Os caminhos de código são relativos a `internal/`.
 
 ## Papel na execução do Claude Code
 
@@ -121,7 +121,7 @@ Observações assíncronas podem chegar depois de um checkpoint. O Claude Code t
 
 ## Verificar mudanças
 
-Execute os comandos na raiz `hstack/`.
+Execute os comandos na raiz `internal/`.
 
 ```sh
 bun test scripts/tests
