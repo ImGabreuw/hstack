@@ -7,13 +7,11 @@ An agent harness for Claude Code: agents, skills, hooks and rules, plus a local 
 Requirements: Claude Code, Bun 1.4.5 or later, Node.js 24 or later, and git.
 
 ```sh
-git clone <this repository> ~/Projects/hstack
-claude plugin marketplace add ~/Projects/hstack
+git clone https://github.com/ImGabreuw/hstack.git ~/Projects/hstack
+claude plugin marketplace add ImGabreuw/hstack
 claude plugin install hstack@hstack
 bun ~/Projects/hstack/setup/setup.ts
 ```
-
-Use the repository URL in the second command when the repository is on GitHub.
 
 ## Update
 
@@ -50,13 +48,13 @@ Before the first change to `settings.json`, the original file is copied to `sett
 
 ## Layout
 
-| Path | Content |
-| --- | --- |
-| `.claude-plugin/` | Plugin and marketplace manifests |
-| `agents/`, `skills/`, `hooks/`, `rules/` | Plugin components |
-| `setup/` | Install and update script, and the settings it writes |
-| `internal/scripts/hooks/` | Hook scripts |
-| `internal/collector/`, `internal/explorer/`, `internal/packages/` | Collector, Explorer and shared packages |
+| Path                                                              | Content                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------- |
+| `.claude-plugin/`                                                 | Plugin and marketplace manifests                      |
+| `agents/`, `skills/`, `hooks/`, `rules/`                          | Plugin components                                     |
+| `setup/`                                                          | Install and update script, and the settings it writes |
+| `internal/scripts/hooks/`                                         | Hook scripts                                          |
+| `internal/collector/`, `internal/explorer/`, `internal/packages/` | Collector, Explorer and shared packages               |
 
 Collected data lives in `~/.local/state/hstack-bun`, outside the repository.
 
