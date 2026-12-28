@@ -1,8 +1,6 @@
 # hstack
 
-My personal Claude Code setup as a plugin, shared between Linux and macOS: agents, skills, hooks, rules, a local
-telemetry collector and the Explorer that shows the collected usage. Machine-specific configuration, such as
-company MCP servers, stays in `~/.claude` and is never part of this repository.
+My agent harness for Claude Code: agents, skills, hooks, rules, and a local telemetry collector with an Explorer, shipped as a plugin.
 
 ## Install
 
