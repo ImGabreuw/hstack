@@ -9,8 +9,8 @@ company MCP servers, stays in `~/.claude` and is never part of this repository.
 Requirements: Claude Code, Bun 1.4.5 or later, Node.js 24 or later, and git.
 
 ```sh
-git clone <this repository> ~/Projects/claude-hstack
-cd ~/Projects/claude-hstack
+git clone <this repository> ~/Projects/hstack
+cd ~/Projects/hstack
 bun setup/setup.ts
 ```
 
@@ -18,7 +18,7 @@ The script is safe to re-run. It:
 
 1. Adds the OTEL variables and the status line to `~/.claude/settings.json`, keeping any value already there.
 2. Links `~/.claude/rules/hstack` to `rules/`, because plugins cannot ship rules.
-3. Installs the dependencies and the `hstack@hstack` plugin. It also removes the older `hstack@claude-hstack` install, if present.
+3. Installs the dependencies and the `hstack@hstack` plugin.
 4. Installs the collector service (systemd on Linux, launchd on macOS).
 
 ## Layout

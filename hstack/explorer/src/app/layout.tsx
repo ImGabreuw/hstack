@@ -21,7 +21,7 @@ const fontMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'Hstack Explorer',
-  description: 'Inspect the local Claude Code hstack and token usage.',
+  description: 'Inspect the local Claude Code setup and token usage.',
 };
 
 export default function RootLayout({
