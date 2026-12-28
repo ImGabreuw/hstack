@@ -1,6 +1,6 @@
 # hstack
 
-My agent harness for Claude Code: agents, skills, hooks, rules, and a local telemetry collector with an Explorer, shipped as a plugin.
+Agent harness for Claude Code with a local telemetry collector for usage and token metrics.
 
 ## Install
 
