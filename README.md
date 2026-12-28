@@ -1,6 +1,6 @@
 # hstack
 
-Agent harness for Claude Code with a local telemetry collector for usage and token metrics.
+An agent harness for Claude Code: agents, skills, hooks and rules, plus a local telemetry collector that records usage and token metrics for your sessions. Claude Code sends its telemetry to a collector on `127.0.0.1`, so the data stays on your machine.
 
 ## Install
 
