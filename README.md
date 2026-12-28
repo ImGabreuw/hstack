@@ -61,7 +61,7 @@ Collected data lives in `~/.local/state/hstack-bun`, outside the repository.
 ## Explorer
 
 ```sh
-cd hstack
+cd ~/Projects/hstack/internal/
 bun run explorer:open
 bun run explorer:stop
 ```
