@@ -1,7 +1,7 @@
 {
   "name": "hstack",
-  "version": "0.2.0",
-  "description": "Personal Claude Code harness: agents, skills, hooks and local usage monitoring.",
+  "version": "0.3.0",
+  "description": "Personal Claude Code setup: agents, skills, hooks and local usage monitoring.",
   "author": {
     "name": "ImGabreuw"
   },

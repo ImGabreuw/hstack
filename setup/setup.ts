@@ -1,6 +1,6 @@
 // One command per machine, safe to re-run: `bun setup/setup.ts`.
 // Adds what a plugin cannot ship (OTEL env, status line, user rules, collector service) and installs the plugin.
-// It never overwrites a value this machine already has, such as company telemetry settings.
+// It never overwrites an env value this machine already has, such as company telemetry settings.
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
@@ -9,6 +9,7 @@ import {
   mkdirSync,
   readFileSync,
   readlinkSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -37,20 +38,6 @@ function mergeSettings(): void {
   const wanted = JSON.parse(
     readFileSync(join(repo, "setup/user-settings.json"), "utf8"),
   );
-  // Hooks copied into settings.json before the plugin existed would run twice.
-  const legacy = /harness\/scripts\//;
-  for (const [event, groups] of Object.entries<any[]>(settings.hooks ?? {})) {
-    const kept = groups
-      .map((group) => ({
-        ...group,
-        hooks: group.hooks.filter((hook: any) => !legacy.test(hook.command)),
-      }))
-      .filter((group) => group.hooks.length > 0);
-    if (kept.length > 0) settings.hooks[event] = kept;
-    else delete settings.hooks[event];
-  }
-  if (settings.hooks && Object.keys(settings.hooks).length === 0)
-    delete settings.hooks;
 
   settings.env ??= {};
   for (const [key, value] of Object.entries(wanted.env)) {
@@ -59,40 +46,35 @@ function mergeSettings(): void {
       process.stdout.write(`Kept this machine's env.${key}\n`);
   }
 
-  const command = `exec bun "${repo}/harness/scripts/status-line/index.ts"`;
-  const current = settings.statusLine?.command;
-  if (!current || legacy.test(current))
-    settings.statusLine = { ...wanted.statusLine, command };
-  else if (current !== command)
-    process.stdout.write("Kept this machine's statusLine\n");
+  // A status line that ends with this script was written by an earlier checkout path, so it is replaced.
+  const command = `exec bun "${repo}/hstack/scripts/status-line/index.ts"`;
+  const current: string | undefined = settings.statusLine?.command;
+  const ours =
+    current === undefined || /scripts\/status-line\/index\.ts"?$/.test(current);
+  if (ours) settings.statusLine = { ...wanted.statusLine, command };
+  else process.stdout.write("Kept this machine's statusLine\n");
 
   const after = JSON.stringify(settings, null, 2) + "\n";
   if (after === before) return;
-  if (existsSync(path)) copyFileSync(path, `${path}.before-harness`);
+  if (existsSync(path)) copyFileSync(path, `${path}.before-hstack`);
   writeFileSync(path, after);
   process.stdout.write(`Updated ${path}\n`);
 }
 
 // Plugins cannot ship rules. A subdirectory link leaves room for rules that exist only on this machine.
 function linkRules(): void {
-  const link = join(claudeHome, "rules", "harness");
+  const link = join(claudeHome, "rules", "hstack");
   const target = join(repo, "rules");
   mkdirSync(join(claudeHome, "rules"), { recursive: true });
   const found = lstatSync(link, { throwIfNoEntry: false });
   if (!found) symlinkSync(target, link);
-  else if (!found.isSymbolicLink() || readlinkSync(link) !== target) {
-    process.stderr.write(`${link} exists and is not a link to ${target}\n`);
+  else if (!found.isSymbolicLink()) {
+    process.stderr.write(`${link} exists and is not a link\n`);
     process.exit(1);
-  }
-}
-
-// The plugin was called "harness" before it became "hstack". Failures are ignored: on a fresh machine nothing is installed.
-function removeLegacyPlugin(): void {
-  for (const args of [
-    ["plugin", "uninstall", "--keep-data", "harness@claude-harness"],
-    ["plugin", "marketplace", "remove", "claude-harness"],
-  ]) {
-    spawnSync("claude", args, { stdio: "ignore" });
+  } else if (readlinkSync(link) !== target) {
+    // The repository moved, so the old link points at a path that no longer exists.
+    rmSync(link);
+    symlinkSync(target, link);
   }
 }
 
@@ -100,9 +82,12 @@ mkdirSync(claudeHome, { recursive: true });
 mergeSettings();
 linkRules();
 if (!settingsOnly) {
-  run("bun", ["install"], join(repo, "harness"));
-  removeLegacyPlugin();
+  run("bun", ["install"], join(repo, "hstack"));
+  // Removing a marketplace that is not there fails harmlessly. A re-run after the repository moved needs the new path.
+  spawnSync("claude", ["plugin", "marketplace", "remove", "hstack"], {
+    stdio: "ignore",
+  });
   run("claude", ["plugin", "marketplace", "add", repo]);
   run("claude", ["plugin", "install", "hstack@hstack"]);
-  run("bun", ["collector/service/install.ts"], join(repo, "harness"));
+  run("bun", ["collector/service/install.ts"], join(repo, "hstack"));
 }

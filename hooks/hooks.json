@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/shared/dispatch-shell-command-hooks.ts\" pre",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/shared/dispatch-shell-command-hooks.ts\" pre",
             "timeout": 30
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/pre-tool-use/warn-unstructured-documentation.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/pre-tool-use/warn-unstructured-documentation.ts\"",
             "timeout": 30
           }
         ]
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/pre-tool-use/suggest-context-compaction.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/pre-tool-use/suggest-context-compaction.ts\"",
             "timeout": 30
           }
         ]
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/shared/record-governance-events.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/shared/record-governance-events.ts\"",
             "timeout": 30
           }
         ]
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/pre-tool-use/protect-quality-configuration.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/pre-tool-use/protect-quality-configuration.ts\"",
             "timeout": 30
           }
         ]
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/pre-tool-use/require-operation-evidence.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/pre-tool-use/require-operation-evidence.ts\"",
             "timeout": 30
           }
         ]
@@ -66,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/shared/evaluate-local-hook-rules.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/shared/evaluate-local-hook-rules.ts\"",
             "timeout": 10
           }
         ]
@@ -76,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/pre-tool-use/observe-intent.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/pre-tool-use/observe-intent.ts\"",
             "timeout": 5,
             "async": true
           }
@@ -89,7 +89,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/post-tool-use/dispatch-post-tool-use.ts\" sync",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/post-tool-use/dispatch-post-tool-use.ts\" sync",
             "timeout": 30
           }
         ]
@@ -99,7 +99,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/post-tool-use/dispatch-post-tool-use.ts\" async",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/post-tool-use/dispatch-post-tool-use.ts\" async",
             "timeout": 45,
             "async": true
           }
@@ -110,7 +110,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/post-tool-use/observe-result.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/post-tool-use/observe-result.ts\"",
             "timeout": 5,
             "async": true
           }
@@ -123,7 +123,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/shared/record-skill-execution.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/shared/record-skill-execution.ts\"",
             "timeout": 30
           }
         ]
@@ -133,7 +133,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/post-tool-use-failure/observe-failure.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/post-tool-use-failure/observe-failure.ts\"",
             "timeout": 5,
             "async": true
           }
@@ -145,7 +145,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/shared/evaluate-local-hook-rules.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/shared/evaluate-local-hook-rules.ts\"",
             "timeout": 10
           }
         ]
@@ -157,7 +157,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/session-start/register-plan-session.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/session-start/register-plan-session.ts\"",
             "timeout": 30
           }
         ]
@@ -167,7 +167,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/session-start/restore-context.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/session-start/restore-context.ts\"",
             "timeout": 5
           }
         ]
@@ -178,7 +178,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/shared/evaluate-local-hook-rules.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/shared/evaluate-local-hook-rules.ts\"",
             "timeout": 10
           }
         ]
@@ -187,7 +187,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/stop/deliver-pending-plan-feedback.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/stop/deliver-pending-plan-feedback.ts\"",
             "timeout": 30
           }
         ]
@@ -196,7 +196,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/stop/format-and-typecheck-edited-files.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/stop/format-and-typecheck-edited-files.ts\"",
             "timeout": 300
           }
         ]
@@ -205,7 +205,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/stop/audit-debug-logging.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/stop/audit-debug-logging.ts\"",
             "timeout": 30
           }
         ]
@@ -214,7 +214,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/stop/notify-desktop.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/stop/notify-desktop.ts\"",
             "timeout": 10,
             "async": true
           }
@@ -224,7 +224,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/stop/checkpoint.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/stop/checkpoint.ts\"",
             "timeout": 5
           }
         ]
@@ -235,7 +235,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/pre-compact/checkpoint.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/pre-compact/checkpoint.ts\"",
             "timeout": 5
           }
         ]
@@ -246,7 +246,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/harness/scripts/hooks/session-end/checkpoint.ts\"",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/hooks/session-end/checkpoint.ts\"",
             "timeout": 1
           }
         ]

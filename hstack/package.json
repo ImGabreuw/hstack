@@ -1,0 +1,31 @@
+{
+  "name": "hstack-bun",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "scripts",
+    "collector",
+    "explorer",
+    "packages/*"
+  ],
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.5",
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "test": "bun test",
+    "dev": "bun --filter '@hstack/explorer' dev",
+    "explorer": "bun --filter '@hstack/explorer' dev",
+    "explorer:open": "bun explorer/src/launcher.ts open",
+    "explorer:stop": "bun explorer/src/launcher.ts stop",
+    "collector:install": "bun collector/service/install.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p explorer/tsconfig.json",
+    "format": "prettier --write README.md package.json tsconfig.json scripts collector explorer packages"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "prettier": "3.8.1",
+    "typescript": "~5.9.3"
+  }
+}

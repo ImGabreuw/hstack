@@ -1,0 +1,17 @@
+{
+  "name": "@hstack/storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./bun": "./src/bun.ts",
+    "./node": "./src/node.ts",
+    "./path": "./src/path.ts",
+    "./schema": "./src/schema.ts",
+    "./telemetry": "./src/telemetry.ts"
+  },
+  "dependencies": {
+    "@hstack/contracts": "workspace:*",
+    "@hstack/utils": "workspace:*"
+  }
+}

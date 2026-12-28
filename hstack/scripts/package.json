@@ -1,0 +1,11 @@
+{
+  "name": "@hstack/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hstack/contracts": "workspace:*",
+    "@hstack/storage": "workspace:*",
+    "@hstack/utils": "workspace:*"
+  }
+}
