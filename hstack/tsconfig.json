@@ -37,7 +37,8 @@
   "include": [
     "scripts/**/*.ts",
     "collector/**/*.ts",
-    "packages/**/*.ts"
+    "packages/**/*.ts",
+    "../setup/**/*.ts"
   ],
   "exclude": [
     "**/tests/**",

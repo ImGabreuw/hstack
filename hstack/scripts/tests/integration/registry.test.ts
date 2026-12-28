@@ -114,17 +114,12 @@ test('native registry contains only selected events and proper command keys', ()
             path.join(
               root,
               h.command
-                .match(
-                  /\/hstack\/scripts\/(?:hooks\/[\w-]+\/|install\/)[\w-]+\.ts/,
-                )![0]
+                .match(/\/hstack\/scripts\/hooks\/[\w-]+\/[\w-]+\.ts/)![0]
                 .slice(1),
             ),
           ),
         );
-        assert.match(
-          h.command,
-          /hstack\/scripts\/(?:hooks\/[\w-]+\/|install\/)[\w-]+\.ts/,
-        );
+        assert.match(h.command, /hstack\/scripts\/hooks\/[\w-]+\/[\w-]+\.ts/);
         assert.doesNotMatch(h.command, /\/dispatch\.js/);
         assert.ok(h.timeout > 0);
         assert.ok(

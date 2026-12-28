@@ -15,24 +15,38 @@ claude plugin install hstack@hstack
 bun ~/Projects/hstack/setup/setup.ts
 ```
 
-Use the repository URL instead of the path in the second command once the repository is on GitHub.
+Use the repository URL in the second command when the repository is on GitHub.
 
-`setup/setup.ts` installs the collector and the Explorer dependencies, then installs the collector service (systemd on
-Linux, launchd on macOS). It is safe to run again.
+## Update
 
-## What happens at each session start
+```sh
+cd ~/Projects/hstack
+git pull
+claude plugin marketplace update hstack
+claude plugin update hstack@hstack
+bun setup/setup.ts
+```
 
-A Claude Code plugin cannot declare rules, environment variables or a status line, so the plugin does it itself.
-On every session start, `hstack/scripts/install/ensure.ts` makes `~/.claude` match the installed version:
+Raise `version` in `.claude-plugin/plugin.json` with each change to `agents/`, `skills/`, `hooks/`, `rules/` or
+`hstack/scripts/`. Restart Claude Code after an update.
 
-| Item | Where | Behavior |
-| --- | --- | --- |
-| Rules | `~/.claude/rules/hstack` | Symlink to the rules of the installed plugin version. Re-pointed after an update. |
-| OTEL variables | `~/.claude/settings.json` `env` | Added when missing. A value this machine already has is kept. |
-| Status line | `~/.claude/settings.json` `statusLine` | Points to the installed version. A status line that is not hstack's is kept. |
+## What `setup/setup.ts` does
 
-The first session after the install may start without the rules, because the link is created when that session starts.
-Run `bun setup/setup.ts` before the first session to avoid that.
+The plugin manifest cannot declare rules, environment variables or a status line, and it cannot start the collector.
+`setup/setup.ts` does those things. It does not install or update the plugin; you do that with the commands above.
+
+It runs these steps and stops at the first one that fails:
+
+1. The installed plugin is `hstack@hstack` at the version of this checkout, and it is enabled.
+2. Dependencies of the collector and the Explorer are installed.
+3. `~/.claude/settings.json` has no value that conflicts with hstack. A conflict stops the run and changes nothing.
+4. `~/.claude/rules/hstack` links to the rules of the installed plugin.
+5. The OTEL variables and the status line are written to `~/.claude/settings.json`, then read back and checked.
+6. The status line runs.
+7. The collector service is installed (systemd on Linux, launchd on macOS).
+8. The collector answers its health check on port 4318.
+
+The script exits with 0 only when every step succeeds. Any other exit code means the machine is not configured.
 
 Before the first change to `settings.json`, the original file is copied to `settings.json.before-hstack`.
 
@@ -42,29 +56,11 @@ Before the first change to `settings.json`, the original file is copied to `sett
 | --- | --- |
 | `.claude-plugin/` | Plugin and marketplace manifests |
 | `agents/`, `skills/`, `hooks/`, `rules/` | Plugin components |
-| `hstack/scripts/install/` | Session-start configuration of `~/.claude` |
+| `setup/` | Install and update script, and the settings it writes |
 | `hstack/scripts/hooks/` | Hook scripts |
 | `hstack/collector/`, `hstack/explorer/`, `hstack/packages/` | Collector, Explorer and shared packages |
-| `setup/` | Per-machine setup, outside a session |
 
 Collected data lives in `~/.local/state/hstack-bun`, outside the repository.
-
-## Update
-
-After you change something on one machine, commit and push. On the other machine:
-
-```sh
-git pull
-claude plugin marketplace update hstack
-claude plugin update hstack@hstack
-bun setup/setup.ts
-```
-
-Claude Code keeps a copy of the plugin for each version, so raise `version` in `.claude-plugin/plugin.json` with each
-change to `agents/`, `skills/`, `hooks/`, `rules/` or `hstack/scripts/`. Restart Claude Code after an update.
-
-The collector and the Explorer run from this clone, not from the plugin copy, because they need `node_modules`. After
-`git pull`, run `bun setup/setup.ts` to install dependencies and restart the collector if its code changed.
 
 ## Explorer
 
