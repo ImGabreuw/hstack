@@ -153,6 +153,16 @@
     ],
     "SessionStart": [
       {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/hstack/scripts/install/ensure.ts\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
           {

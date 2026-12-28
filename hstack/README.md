@@ -51,7 +51,7 @@ Para desligar também o envio de telemetria pelo Claude Code, defina `CLAUDE_COD
 
 ## Como usar no Claude Code
 
-Siga a instalação em [README.md](../README.md). Os hooks chegam pelo plugin (`hooks/hooks.json`) e rodam automaticamente. O `setup/setup.ts` adiciona as variáveis OTEL ao `settings.json` e instala o coletor como serviço.
+Siga a instalação em [README.md](../README.md). Os hooks chegam pelo plugin (`hooks/hooks.json`) e rodam automaticamente. O hook de início de sessão em `hstack/scripts/install/ensure.ts` configura as variáveis OTEL, a status line e as rules em `~/.claude`. O `setup/setup.ts` instala as dependências e o serviço do collector.
 
 ### Coletar e consultar telemetria
 
