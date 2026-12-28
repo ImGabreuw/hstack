@@ -1,6 +1,6 @@
 ---
 paths:
-  - ".claude/rules/**"
+  - "rules/**"
 ---
 
 # Rules maintenance

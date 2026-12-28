@@ -78,7 +78,7 @@ You DO NOT refactor or rewrite code — you report findings only.
 
 ### MEDIUM -- React / Next.js (when applicable)
 
-> For React-specific review, use the `reviewer-react` agent. This block is a fallback. For `.tsx` and `.jsx` changes, both agents can be used. See `~/.claude/agents/reviewer-react.md` for React-specific review guidance.
+> For React-specific review, use the `reviewer-react` agent. This block is a fallback. For `.tsx` and `.jsx` changes, both agents can be used. See the `reviewer-react` agent for React-specific review guidance.
 
 - **Missing dependency arrays**: `useEffect`/`useCallback`/`useMemo` with incomplete deps — use exhaustive-deps lint rule
 - **State mutation**: Mutating state directly instead of returning new objects
