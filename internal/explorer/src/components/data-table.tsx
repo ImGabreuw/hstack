@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   FlexRender,
   tableFeatures,
   useTable,
   type ColumnDef,
+  type SortingState,
 } from '@tanstack/react-table';
 import type { UsageRow } from '@hstack/contracts/usage';
-import { fmt } from '../types.ts';
+import { fmt, formatTimestamp } from '../types.ts';
 import {
   EmptyState,
   SortableHead,
@@ -29,6 +30,8 @@ type DataTableFeatures = typeof features;
 type DataTableProps = {
   rows: UsageRow[];
   columns: string[];
+  // Column to sort by, newest first, when the table opens. Without it, rows keep their incoming order.
+  defaultSort?: string;
   onSelect?: (row: UsageRow) => void;
 };
 
@@ -36,9 +39,26 @@ function labelOf(column: string): string {
   return column.replaceAll('_', ' ');
 }
 
-export function DataTable({ rows, columns, onSelect }: DataTableProps) {
+// Columns named *_at hold epoch milliseconds. Rows keep the raw number so sorting compares instants, and only the cell formats it.
+function isTimestamp(column: string): boolean {
+  return column.endsWith('_at');
+}
+
+function formatCell(column: string, value: unknown): string {
+  return isTimestamp(column) ? formatTimestamp(value) : fmt(value);
+}
+
+export function DataTable({
+  rows,
+  columns,
+  defaultSort,
+  onSelect,
+}: DataTableProps) {
   const firstColumn = columns[0];
   const label = columns.map(labelOf).join(', ');
+  const [sorting, setSorting] = useState<SortingState>(() =>
+    defaultSort ? [{ id: defaultSort, desc: true }] : [],
+  );
 
   const columnDefs = useMemo(
     () =>
@@ -47,13 +67,19 @@ export function DataTable({ rows, columns, onSelect }: DataTableProps) {
           id: column,
           accessorFn: (row) => row[column],
           header: labelOf(column),
-          cell: ({ getValue }) => fmt(getValue()),
+          cell: ({ getValue }) => formatCell(column, getValue()),
         }),
       ),
     [columns],
   );
 
-  const table = useTable({ features, data: rows, columns: columnDefs });
+  const table = useTable({
+    features,
+    data: rows,
+    columns: columnDefs,
+    state: { sorting },
+    onSortingChange: setSorting,
+  });
 
   return (
     <div className={`max-h-125 ${tableShellClass}`}>
@@ -65,7 +91,10 @@ export function DataTable({ rows, columns, onSelect }: DataTableProps) {
                 <SortableHead
                   header={header}
                   key={header.id}
-                  numeric={typeof rows[0]?.[header.id] === 'number'}
+                  numeric={
+                    !isTimestamp(header.id) &&
+                    typeof rows[0]?.[header.id] === 'number'
+                  }
                 />
               ))}
             </TableRow>
@@ -81,7 +110,7 @@ export function DataTable({ rows, columns, onSelect }: DataTableProps) {
                 return (
                   <TableCell
                     className={
-                      typeof value === 'number'
+                      typeof value === 'number' && !isTimestamp(cell.column.id)
                         ? 'text-right tabular-nums'
                         : undefined
                     }

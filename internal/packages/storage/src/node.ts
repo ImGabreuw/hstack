@@ -241,7 +241,7 @@ export class SqliteUsageRepository {
         database
           .prepare(
             `
-              SELECT ${group}, ${sums}
+              SELECT ${group}, ${sums}, MAX(recorded_at) last_recorded_at
               FROM observed_requests
               WHERE ${where}
               GROUP BY ${groupBy}

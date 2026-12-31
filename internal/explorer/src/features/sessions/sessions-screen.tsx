@@ -6,7 +6,6 @@ import { rowText } from '../../types.ts';
 import { DataTable } from '../../components/data-table.tsx';
 import type { UsageFilters } from '../../lib/filters.ts';
 import { Section } from '../shared/section.tsx';
-import { withFormattedTimestamps } from '../shared/rows.ts';
 import { UsageFilterBar } from '../shell/usage-filters.tsx';
 import { MetricCards } from '../usage/usage-screen.tsx';
 import { projectNames, useUsage } from '../usage/use-usage.ts';
@@ -30,10 +29,7 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
 
   return (
     <>
-      <UsageFilterBar
-        filters={filters}
-        projects={projectNames(usage)}
-      />
+      <UsageFilterBar filters={filters} projects={projectNames(usage)} />
       {message && (
         <p aria-live="polite" className="px-6 pt-3 text-sm text-chart-3">
           {message}
@@ -47,7 +43,14 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
         <Section title="Sessions">
           <DataTable
             rows={(usage?.sessions ?? []).map(withSessionLabel)}
-            columns={['title', 'project_id', 'requests', 'total']}
+            columns={[
+              'title',
+              'project_id',
+              'requests',
+              'total',
+              'last_recorded_at',
+            ]}
+            defaultSort="last_recorded_at"
             onSelect={openSession}
           />
         </Section>
@@ -57,12 +60,19 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
         >
           <DataTable
             rows={(usage?.turns ?? []).map(withSessionLabel)}
-            columns={['title', 'turn_id', 'requests', 'total']}
+            columns={[
+              'title',
+              'turn_id',
+              'requests',
+              'total',
+              'last_recorded_at',
+            ]}
+            defaultSort="last_recorded_at"
           />
         </Section>
         <Section title="Request timeline">
           <DataTable
-            rows={withFormattedTimestamps(usage?.timeline ?? [])}
+            rows={usage?.timeline ?? []}
             columns={[
               'recorded_at',
               'model',
@@ -72,11 +82,12 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
               'output_tokens',
               'cache_read_tokens',
             ]}
+            defaultSort="recorded_at"
           />
         </Section>
         <Section title="Events">
           <DataTable
-            rows={withFormattedTimestamps(usage?.events ?? [])}
+            rows={usage?.events ?? []}
             columns={[
               'recorded_at',
               'kind',
@@ -84,6 +95,7 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
               'status',
               'duration_ms',
             ]}
+            defaultSort="recorded_at"
           />
         </Section>
       </div>

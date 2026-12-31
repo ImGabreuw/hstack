@@ -179,6 +179,7 @@ test('an unknown session has no detail, and the session list carries the stored 
     expect(sessions[0]).toMatchObject({
       session_id: 's1',
       title: 'Exibir título da sessão',
+      last_recorded_at: base + 9000,
     });
   } finally {
     rmSync(directory, { recursive: true, force: true });
