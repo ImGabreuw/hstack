@@ -1,51 +1,14 @@
-import { identity, list, obj, str } from '@hstack/utils/telemetry';
-import type { MetricPoint } from '@hstack/contracts/telemetry';
+import { list, obj, str } from '@hstack/utils/telemetry';
+import type { SourceRecord } from '@hstack/storage/source';
+import { dropAccountAttributes } from './account.ts';
 
 export type NormalizedMetrics = {
-  points: MetricPoint[];
+  source: SourceRecord[];
   rejectedDataPoints: number;
 };
 
-// Metrics the Explorer uses. Anything else is ignored, not stored.
-const storedMetrics: ReadonlySet<string> = new Set([
-  'claude_code.token.usage',
-  'claude_code.session.count',
-  'claude_code.active_time.total',
-]);
-
 // OTLP AggregationTemporality: 1 = DELTA, 2 = CUMULATIVE. Only delta is accepted, so replays and resets never double count.
 const DELTA = 1;
-
-// Only these attributes are read from a data point. Account, email and organization attributes are never read.
-const dimensionKeys = [
-  'type',
-  'session.id',
-  'model',
-  'query_source',
-  'effort',
-  'app.version',
-] as const;
-
-function attributesOf(point: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    list(point.attributes).flatMap((entry) => {
-      const pair = obj(entry);
-      const key = str(pair.key);
-      if (!key || !(dimensionKeys as readonly string[]).includes(key))
-        return [];
-      const value = obj(pair.value);
-      return [
-        [
-          key,
-          value.stringValue ??
-            value.intValue ??
-            value.doubleValue ??
-            value.boolValue,
-        ],
-      ];
-    }),
-  );
-}
 
 function nanosToMs(value: unknown): number | null {
   const ms = Math.floor(Number(value) / 1e6);
@@ -59,14 +22,19 @@ function valueOf(point: Record<string, unknown>): number | null {
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-function pointsOf(name: string, sum: Record<string, unknown>, now: number) {
+function sourceOf(
+  name: string,
+  resourceJson: string,
+  sum: Record<string, unknown>,
+  now: number,
+): { source: SourceRecord[]; rejected: number } {
   const dataPoints = list(sum.dataPoints).map(obj);
 
   if (sum.aggregationTemporality !== DELTA)
-    return { points: [], rejected: dataPoints.length };
+    return { source: [], rejected: dataPoints.length };
 
   let rejected = 0;
-  const points: MetricPoint[] = [];
+  const source: SourceRecord[] = [];
   for (const dataPoint of dataPoints) {
     const start = nanosToMs(dataPoint.startTimeUnixNano);
     const end = nanosToMs(dataPoint.timeUnixNano) ?? now;
@@ -75,38 +43,46 @@ function pointsOf(name: string, sum: Record<string, unknown>, now: number) {
       rejected += 1;
       continue;
     }
-    const attributes = attributesOf(dataPoint);
-    points.push({
-      id: identity(
-        'metric',
+    const session = list(dataPoint.attributes)
+      .map(obj)
+      .find((entry) => entry.key === 'session.id');
+    source.push({
+      signal: 'metric',
+      name,
+      session: str(obj(session?.value).stringValue),
+      occurredAt: end,
+      resource: resourceJson,
+      payload: JSON.stringify({
         name,
-        dimensionKeys.map((key) => attributes[key] ?? null),
-        start,
-        end,
-      ),
-      metric: name,
-      dimension: str(attributes.type),
-      session: str(attributes['session.id']),
-      model: str(attributes.model),
-      query: str(attributes.query_source),
-      effort: str(attributes.effort),
-      appVersion: str(attributes['app.version']),
-      start,
-      end,
-      value,
+        aggregationTemporality: DELTA,
+        dataPoint: {
+          ...dataPoint,
+          attributes: dropAccountAttributes(dataPoint.attributes),
+        },
+      }),
     });
   }
-  return { points, rejected };
+  return { source, rejected };
 }
+
+// Metrics the derivation uses. Anything else is ignored, not stored.
+const storedMetrics: ReadonlySet<string> = new Set([
+  'claude_code.token.usage',
+  'claude_code.session.count',
+  'claude_code.active_time.total',
+]);
 
 export function normalizeMetrics(
   envelope: unknown,
   now = Date.now(),
 ): NormalizedMetrics {
   let rejectedDataPoints = 0;
-  const points: MetricPoint[] = [];
+  const source: SourceRecord[] = [];
 
   for (const resourceMetric of list(obj(envelope).resourceMetrics)) {
+    const resourceJson = JSON.stringify(
+      dropAccountAttributes(obj(obj(resourceMetric).resource).attributes),
+    );
     for (const scopeMetric of list(obj(resourceMetric).scopeMetrics)) {
       for (const metricValue of list(obj(scopeMetric).metrics)) {
         const metric = obj(metricValue);
@@ -116,12 +92,12 @@ export function normalizeMetrics(
           rejectedDataPoints += 1;
           continue;
         }
-        const result = pointsOf(name, obj(metric.sum), now);
+        const result = sourceOf(name, resourceJson, obj(metric.sum), now);
         rejectedDataPoints += result.rejected;
-        points.push(...result.points);
+        source.push(...result.source);
       }
     }
   }
 
-  return { points, rejectedDataPoints };
+  return { source, rejectedDataPoints };
 }

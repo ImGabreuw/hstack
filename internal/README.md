@@ -40,7 +40,8 @@ As variáveis abaixo controlam os recursos principais.
 | `HSTACK_INPUT_MAX_BYTES` | `1048576` | Reduz o limite de entrada dos hooks. O limite máximo é 1 MiB. |
 | `CLAUDE_HOOK_INPUT_IDLE_TIMEOUT_MS` | `3000` | Define o tempo máximo de espera sem dados durante a leitura. Use `0` para desativar o limite. |
 | `HSTACK_TELEMETRY` | `on` | Use `off` para desligar a gravação local de telemetria. |
-| `HSTACK_TELEMETRY_RETENTION_DAYS` | `90` | Define por quantos dias os dados de telemetria ficam armazenados. Aceita de 1 a 3650. |
+| `HSTACK_SOURCE_RETENTION_DAYS` | `30` | Define por quantos dias os registros originais da telemetria e dos transcripts ficam armazenados, inclusive prompts e respostas. Aceita de 1 a 3650. |
+| `HSTACK_USAGE_RETENTION_DAYS` | `365` | Define por quantos dias os dados de uso derivados ficam armazenados. Aceita de 1 a 3650. |
 | `HSTACK_COLLECTOR_PORT` | `4318` | Define a porta local do coletor de telemetria. |
 | `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` | `http://127.0.0.1:4318/v1/logs` | Define o endereço do coletor. Altere esta variável junto com `HSTACK_COLLECTOR_PORT`. |
 | `HSTACK_EXPLORER_PORT` | `4173` | Define a porta local do Explorer. |

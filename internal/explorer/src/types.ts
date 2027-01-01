@@ -1,3 +1,5 @@
+import { detectorNames } from '@hstack/contracts/findings';
+import type { Histogram, Report, ReportDetector, ReportFinding } from '@hstack/contracts/report';
 import {
   graphEdgeTypes,
   graphNodeTypes,
@@ -9,7 +11,7 @@ import {
   activityStatuses,
   type SessionActivity,
   type SessionDetail,
-  type SessionTurn,
+  type SessionPrompt,
 } from '@hstack/contracts/session';
 export type { Usage, UsageRow } from '@hstack/contracts/usage';
 export type {
@@ -52,7 +54,7 @@ function isUsage(value: unknown): value is Usage {
   const rowCollections = [
     value.projects,
     value.sessions,
-    value.turns,
+    value.prompts,
     value.skills,
     value.rules,
     value.agents,
@@ -60,9 +62,7 @@ function isUsage(value: unknown): value is Usage {
     value.timeline,
     value.events,
     value.components,
-    value.diagnostics,
     value.metricTokens,
-    value.subscription,
   ];
 
   return (
@@ -76,6 +76,47 @@ export function parseUsage(value: unknown): Usage {
   if (!isUsage(value)) throw new Error('Invalid telemetry response');
 
   return value;
+}
+
+function isReportFinding(value: unknown): value is ReportFinding {
+  return (
+    isRecord(value) &&
+    typeof value.findingId === 'string' &&
+    typeof value.occurrences === 'number' &&
+    isRecord(value.evidence)
+  );
+}
+
+function isHistogram(value: unknown): value is Histogram {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.bins) &&
+    typeof value.samples === 'number' &&
+    typeof value.axisMax === 'number' &&
+    typeof value.overflow === 'number' &&
+    (value.thresholdBin === null || typeof value.thresholdBin === 'number')
+  );
+}
+
+function isReportDetector(value: unknown): value is ReportDetector {
+  return (
+    isRecord(value) &&
+    typeof value.name === 'string' &&
+    (detectorNames as readonly string[]).includes(value.name) &&
+    typeof value.findings === 'number' &&
+    Array.isArray(value.top) &&
+    value.top.every(isReportFinding) &&
+    (value.histogram === null || isHistogram(value.histogram))
+  );
+}
+
+export function parseReport(value: unknown): Report {
+  if (!isRecord(value) || !Array.isArray(value.detectors)) {
+    throw new Error('Invalid report response');
+  }
+  if (!value.detectors.every(isReportDetector)) throw new Error('Invalid report response');
+
+  return value as Report;
 }
 
 function isGraph(value: unknown): value is Graph {
@@ -200,7 +241,7 @@ function isSessionActivity(value: unknown): value is SessionActivity {
     isOneOf(activityKinds, value.kind) &&
     typeof value.name === 'string' &&
     isNullableString(value.detail) &&
-    isNullableString(value.turnId) &&
+    isNullableString(value.promptId) &&
     isOneOf(activityStatuses, value.status) &&
     typeof value.startedAt === 'number' &&
     typeof value.endedAt === 'number' &&
@@ -208,7 +249,7 @@ function isSessionActivity(value: unknown): value is SessionActivity {
   );
 }
 
-function isSessionTurn(value: unknown): value is SessionTurn {
+function isSessionPrompt(value: unknown): value is SessionPrompt {
   if (!isRecord(value)) return false;
 
   return (
@@ -230,8 +271,8 @@ function isSessionDetail(value: unknown): value is SessionDetail {
     isNullableString(value.title) &&
     isNullableNumber(value.startedAt) &&
     isNullableNumber(value.endedAt) &&
-    Array.isArray(value.turns) &&
-    value.turns.every(isSessionTurn) &&
+    Array.isArray(value.prompts) &&
+    value.prompts.every(isSessionPrompt) &&
     Array.isArray(value.activities) &&
     value.activities.every(isSessionActivity)
   );

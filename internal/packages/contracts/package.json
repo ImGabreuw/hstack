@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./findings": "./src/findings.ts",
     "./protocol": "./src/protocol.ts",
+    "./report": "./src/report.ts",
     "./session": "./src/session.ts",
     "./summary": "./src/summary.ts",
-    "./telemetry": "./src/telemetry.ts",
     "./usage": "./src/usage.ts"
   }
 }

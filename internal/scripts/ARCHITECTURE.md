@@ -33,7 +33,7 @@ O registro atual cobre estes pontos do ciclo de vida.
 | `Stop` | Entrega feedback pendente, verifica arquivos alterados, audita logs de depuração, envia notificação e cria checkpoint. |
 | `PreCompact` | Cria um checkpoint antes da compactação do contexto. |
 | `SessionEnd` | Faz uma atualização final e leve da sessão. |
-| `InstructionsLoaded` e `UserPromptExpansion` | Registram telemetria de forma assíncrona. Esses eventos não fazem parte da união tipada usada por `runHook`. |
+| `InstructionsLoaded` e `UserPromptExpansion` | Não estão registrados em `settings.json`. Esses eventos não fazem parte da união tipada usada por `runHook`. |
 
 `Stop` pode ocorrer ao fim de uma resposta. Não trate `Stop` como sinônimo de `SessionEnd`.
 
@@ -46,8 +46,8 @@ O registro atual cobre estes pontos do ciclo de vida.
 | `scripts/core/protocol/` | Valida eventos, define resultados e prepara contexto para a resposta do hook. |
 | `scripts/core/policies/` | Implementa decisões de segurança, evidência, qualidade, regras locais e análise de comandos. |
 | `scripts/core/context/` e `scripts/core/memory/` | Seleciona contexto e cria resumos determinísticos. |
-| `scripts/infrastructure/` | Lê a entrada, executa I/O, acessa armazenamento, controla processos e captura telemetria. |
-| `packages/contracts/` | Define contratos compartilhados, incluindo eventos e linhas de telemetria. |
+| `scripts/infrastructure/` | Lê a entrada, executa I/O, acessa armazenamento e controla processos. |
+| `packages/contracts/` | Define contratos compartilhados, incluindo os eventos dos hooks. |
 | `packages/utils/` | Define configuração e funções usadas por mais de uma área. |
 | `packages/storage/` | Mantém o SQLite compartilhado e os adaptadores de leitura e gravação. |
 | `scripts/tests/` | Verifica contratos, políticas, registro e execução real dos hooks. |
@@ -104,7 +104,7 @@ A identidade do projeto usa a raiz canônica de `CLAUDE_PROJECT_DIR` quando ela 
 
 `HSTACK_CAPTURE_PROMPTS=1` permite registrar pedidos curtos anteriores. O mascaramento é aproximado e pode deixar texto sensível. Mantenha essa captura desligada por padrão.
 
-`HSTACK_TELEMETRY` controla telemetria de forma independente da memória. A captura usa campos permitidos e grava no SQLite compartilhado. Não deixe falhas de telemetria mudar uma decisão de política ou o resultado do hook.
+`HSTACK_TELEMETRY` controla o collector, de forma independente da memória. Os hooks não gravam telemetria. Falhas no collector não mudam uma decisão de política ou o resultado de um hook.
 
 Observações assíncronas podem chegar depois de um checkpoint. O Claude Code também pode cancelá-las ao encerrar a sessão. Trate os dados observados como registros de execução. Eles não provam que uma alteração foi concluída.
 
@@ -116,7 +116,7 @@ Observações assíncronas podem chegar depois de um checkpoint. O Claude Code t
 4. Registre o comando, o matcher, o timeout e o modo assíncrono em `settings.json` do diretório de configuração.
 5. Se adicionar um evento tipado, atualize `packages/contracts/src/protocol.ts`, `scripts/core/protocol/events.ts` e os testes de validação.
 6. Se adicionar configuração compartilhada, atualize `packages/utils/src/config.ts`. Se adicionar estado persistente, use `packages/storage/` e mantenha a migração do SQLite.
-7. Defina o comportamento para entrada inválida, timeout, falha de acesso ao sistema e falha de telemetria. Teste os códigos de saída e a saída JSON do evento.
+7. Defina o comportamento para entrada inválida, timeout e falha de acesso ao sistema. Teste os códigos de saída e a saída JSON do evento.
 8. Se mudar um dispatcher, atualize `scripts/tests/integration/registry.test.ts` para cobrir ordem, reescrita de entrada e combinação de resultados.
 
 ## Verificar mudanças
@@ -128,4 +128,4 @@ bun test scripts/tests
 bun run typecheck
 ```
 
-Consulte a [arquitetura do collector](../collector/ARCHITECTURE.md) para captura e persistência de telemetria. Consulte a [arquitetura do Explorer](../explorer/ARCHITECTURE.md) para leitura e apresentação dos dados.
+Consulte a [arquitetura do collector](../collector/ARCHITECTURE.md) para a captura e a persistência de telemetria. Consulte a [arquitetura do Explorer](../explorer/ARCHITECTURE.md) para leitura e apresentação dos dados.

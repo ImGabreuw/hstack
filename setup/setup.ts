@@ -52,22 +52,14 @@ await step('dependencies are installed', () =>
   run('bun', ['install'], internal),
 );
 await step('settings.json has no conflicting values', () => {
-  plan = mergeSettings(pluginRoot, claudeHome);
+  plan = mergeSettings(claudeHome);
   if (plan.conflicts.length > 0) throw new Error(plan.conflicts.join('\n'));
 });
 await step('rules are linked', () => linkRules(pluginRoot, claudeHome));
 await step('settings.json is written and verified', () => {
   writeSettings(plan);
-  verifySettings(pluginRoot, claudeHome);
+  verifySettings(claudeHome);
 });
-await step('status line runs', () =>
-  run(
-    'bun',
-    [join(pluginRoot, 'internal/scripts/status-line/index.ts')],
-    internal,
-    '{}',
-  ),
-);
 await step('collector service is installed', () => installCollector(internal));
 await step(`collector answers on port ${port}`, () => waitForCollector(port));
 

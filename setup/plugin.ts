@@ -28,10 +28,7 @@ export function installedPluginRoot(
   if (settings.enabledPlugins?.[PLUGIN] !== true) {
     throw new Error(`${PLUGIN} is installed but not enabled`);
   }
-  for (const part of [
-    'rules',
-    join('internal', 'scripts', 'status-line', 'index.ts'),
-  ]) {
+  for (const part of ['rules']) {
     if (!existsSync(join(entry.installPath, part))) {
       throw new Error(`${entry.installPath} has no ${part}`);
     }

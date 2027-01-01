@@ -79,59 +79,15 @@ function tokenPercentage(value: unknown, total: unknown): number {
   return Math.min(100, (parsedValue / parsedTotal) * 100);
 }
 
-function windowLabel(window: unknown): string {
-  if (window === 'five_hour') return '5-hour limit';
-  if (window === 'seven_day') return '7-day limit';
-  return String(window);
-}
-
-function SubscriptionSection({ usage }: { usage: Usage | null }) {
-  const rows = usage?.subscription ?? [];
-
-  return (
-    <Section title="Subscription limits">
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No status line sample yet. Samples appear once Claude Code renders the
-          status line.
-        </p>
-      ) : (
-        <ul className="space-y-2 text-sm">
-          {rows.map((row) => (
-            <li
-              className="grid grid-cols-[minmax(110px,140px)_80px_1fr] items-baseline gap-3"
-              key={String(row.window)}
-            >
-              <span className="text-secondary-foreground">
-                {windowLabel(row.window)}
-              </span>
-              <strong className="tabular-nums">
-                {fmt(row.used_percentage)}%
-              </strong>
-              <span className="text-xs text-muted-foreground">
-                resets {formatTimestamp(row.resets_at)} · observed{' '}
-                {formatTimestamp(row.observed_at)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-3 text-xs text-muted-foreground">
-        Account-wide. The last observed value is shown, never a sum of samples.
-      </p>
-    </Section>
-  );
-}
-
 function CollectorSection({ usage }: { usage: Usage | null }) {
   const receipts: [string, number | null | undefined][] = [
-    ['Logs', usage?.collector.logsLastAt],
+    ['Requests (OTel)', usage?.collector.requestsLastAt],
     ['Metrics', usage?.collector.metricsLastAt],
-    ['Status line', usage?.collector.quotaLastAt],
+    ['Transcripts', usage?.collector.transcriptLastAt],
   ];
 
   return (
-    <Section title="Collector receipts">
+    <Section title="Latest data">
       <dl className="space-y-2 text-sm">
         {receipts.map(([label, at]) => (
           <div className="flex justify-between" key={label}>
@@ -218,32 +174,32 @@ export function UsageScreen({ filters }: { filters: UsageFilters }) {
         </h2>
         <MetricCards usage={usage} />
         <TokenBreakdown usage={usage} />
-        <SubscriptionSection usage={usage} />
         <CollectorSection usage={usage} />
         <Section title="Skill usage">
           <DataTable
             rows={usage?.skills ?? []}
             columns={[
               'skill_name',
-              'requests',
-              'input',
-              'output',
-              'cache_write',
-              'cache_read',
-              'total',
+              'invocations',
+              'by_user',
+              'sessions',
+              'carried_tokens',
             ]}
           />
           <p className="mt-3 text-xs text-muted-foreground">
-            Linked request usage, not the skill's causal token cost.
+            Invocations from transcripts. Carried tokens are the context a skill
+            body kept loaded across requests. Requests are not linked to a skill,
+            so this is context cost, not the requests a skill made.
           </p>
         </Section>
         <Section title="Rules loaded">
           <DataTable
             rows={usage?.rules ?? []}
-            columns={['rule', 'load_reason', 'loads']}
+            columns={['rule', 'loads']}
           />
           <p className="mt-3 text-xs text-muted-foreground">
-            Instruction files Claude Code loaded, with the reason for each load.
+            Instruction files Claude Code loaded into context, counted once per
+            load.
           </p>
         </Section>
         <Section title="Agent usage">

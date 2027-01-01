@@ -22,13 +22,6 @@ function fakePlugin(version: string): string {
   const root = join(mkdtempSync(join(tmpdir(), 'hstack-plugin-')), version);
   mkdirSync(join(root, 'rules', 'workflow'), { recursive: true });
   writeFileSync(join(root, 'rules', 'workflow', 'x.md'), '# rule\n');
-  mkdirSync(join(root, 'internal', 'scripts', 'status-line'), {
-    recursive: true,
-  });
-  writeFileSync(
-    join(root, 'internal', 'scripts', 'status-line', 'index.ts'),
-    '',
-  );
   return root;
 }
 
@@ -45,11 +38,11 @@ const readSettings = (home: string) =>
 
 // The same sequence as setup/setup.ts, without the parts that need a real Claude Code or collector.
 function configure(plugin: string, home: string) {
-  const plan = mergeSettings(plugin, home);
+  const plan = mergeSettings(home);
   if (plan.conflicts.length > 0) throw new Error(plan.conflicts.join('\n'));
   linkRules(plugin, home);
   writeSettings(plan);
-  verifySettings(plugin, home);
+  verifySettings(home);
 }
 
 describe('setup', () => {
@@ -63,7 +56,7 @@ describe('setup', () => {
     );
     expect(readSettings(home).env.CLAUDE_CODE_ENABLE_TELEMETRY).toBe('1');
 
-    const again = mergeSettings(plugin, home);
+    const again = mergeSettings(home);
     expect(again.conflicts).toEqual([]);
     expect(again.after).toBe(again.before);
   });
@@ -73,27 +66,23 @@ describe('setup', () => {
     const home = fakeClaudeHome({ env: { OTEL_METRICS_EXPORTER: 'company' } });
     const before = readFileSync(join(home, 'settings.json'), 'utf8');
 
-    const plan = mergeSettings(plugin, home);
+    const plan = mergeSettings(home);
     expect(plan.conflicts.join('\n')).toContain('env.OTEL_METRICS_EXPORTER');
     expect(() => writeSettings(plan)).toThrow(/OTEL_METRICS_EXPORTER/);
     expect(readFileSync(join(home, 'settings.json'), 'utf8')).toBe(before);
     expect(existsSync(join(home, 'settings.json.before-hstack'))).toBe(false);
   });
 
-  test('a status line that is not hstack is a conflict', () => {
-    const plan = mergeSettings(
-      fakePlugin('0.4.2'),
-      fakeClaudeHome({
-        statusLine: { type: 'command', command: 'company-status' },
-      }),
-    );
-    expect(plan.conflicts.join('\n')).toContain(
-      'statusLine is "company-status"',
-    );
+  test('a status line the user owns is left alone', () => {
+    const home = fakeClaudeHome({
+      statusLine: { type: 'command', command: 'company-status' },
+    });
+    const plan = mergeSettings(home);
+    expect(plan.conflicts).toEqual([]);
+    expect(JSON.parse(plan.after).statusLine.command).toBe('company-status');
   });
 
-  test('a status line from an earlier hstack checkout is replaced', () => {
-    const plugin = fakePlugin('0.4.2');
+  test('a status line from an earlier hstack checkout is removed', () => {
     const home = fakeClaudeHome({
       statusLine: {
         type: 'command',
@@ -101,8 +90,8 @@ describe('setup', () => {
           'exec bun "/old/checkout/internal/scripts/status-line/index.ts"',
       },
     });
-    configure(plugin, home);
-    expect(readSettings(home).statusLine.command).toContain(plugin);
+    configure(fakePlugin('0.4.2'), home);
+    expect(readSettings(home).statusLine).toBeUndefined();
   });
 
   test('keeps the first original settings.json as a backup', () => {
@@ -113,7 +102,7 @@ describe('setup', () => {
     ).toBe(JSON.stringify({ model: 'sonnet' }));
   });
 
-  test('moves the rules link and the status line to a newer plugin copy', () => {
+  test('moves the rules link to a newer plugin copy', () => {
     const home = fakeClaudeHome();
     configure(fakePlugin('0.4.1'), home);
     const current = fakePlugin('0.4.2');
@@ -121,7 +110,6 @@ describe('setup', () => {
     expect(readlinkSync(join(home, 'rules', 'hstack'))).toBe(
       join(current, 'rules'),
     );
-    expect(readSettings(home).statusLine.command).toContain(current);
   });
 
   test('a real directory where the rules link belongs is an error', () => {

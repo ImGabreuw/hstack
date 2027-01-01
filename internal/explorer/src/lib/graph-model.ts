@@ -220,7 +220,7 @@ function countForNode(node: GraphNode, usage: Usage | null): number {
   return usage.components
     .filter((row) => matchesNode(row, node))
     .reduce((total, row) => {
-      const count = Number(row.count ?? 0);
+      const count = Number(row.invocations ?? 0);
       if (!Number.isFinite(count)) return total;
 
       return total + count;

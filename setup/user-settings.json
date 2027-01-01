@@ -17,10 +17,5 @@
     "OTEL_METRICS_INCLUDE_VERSION": "true",
     "OTEL_METRICS_INCLUDE_ACCOUNT_UUID": "false",
     "OTEL_TRACES_EXPORTER": "none"
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "exec bun \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/internal/scripts/status-line/index.ts\"",
-    "padding": 0
   }
 }

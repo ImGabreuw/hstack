@@ -27,7 +27,7 @@ function Totals({ detail }: { detail: SessionDetail }) {
     { label: 'Input tokens', value: detail.totals.input },
     { label: 'Output tokens', value: detail.totals.output },
     { label: 'Requests', value: detail.totals.requests },
-    { label: 'Turns', value: detail.turns.length },
+    { label: 'Prompts', value: detail.prompts.length },
   ];
 
   return (
@@ -133,7 +133,7 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
 
   const groups = groupTimeline(detail);
   const notes = attentionNotes(detail, groups);
-  // startedAt is null only when there are no turns or activities, so rows is empty and the fallback is never read.
+  // startedAt is null only when there are no prompts or activities, so rows is empty and the fallback is never read.
   const rows = timelineRows(groups, detail.startedAt ?? 0);
 
   return (

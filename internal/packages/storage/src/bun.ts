@@ -1,19 +1,12 @@
-import { Database } from 'bun:sqlite';
-import { telemetrySchema } from './schema.ts';
-import {
-  chmodSync,
-  closeSync,
-  constants,
-  lstatSync,
-  openSync,
-  fstatSync,
-} from 'node:fs';
+import type { Database } from 'bun:sqlite';
 import { randomUUID } from 'node:crypto';
+import { digest } from '@hstack/utils/filesystem';
+import { telemetryDdl } from './schema.ts';
+import { openPrivateDatabase } from './open.ts';
 import type { Prior, Summary } from '@hstack/contracts/summary';
 import type { EventName as HookEventName } from '@hstack/contracts/protocol';
-import { digest, privateDir } from '@hstack/utils/filesystem';
 import { emptySummary, mergeSummary } from '@hstack/utils/memory';
-import { stateDatabasePath } from './path.ts';
+import { stateDatabasePath, telemetryDatabasePath } from './path.ts';
 export type Observation = {
   project: string;
   session: string;
@@ -35,48 +28,22 @@ CREATE TABLE IF NOT EXISTS summaries(project_id TEXT NOT NULL, session_id TEXT N
 CREATE INDEX IF NOT EXISTS summaries_recent ON summaries(project_id, updated_at DESC);
 CREATE TABLE IF NOT EXISTS checkpoints(project_id TEXT NOT NULL, session_id TEXT NOT NULL, kind TEXT NOT NULL, fingerprint TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(project_id, session_id, kind, fingerprint));
 CREATE TABLE IF NOT EXISTS memories(id TEXT PRIMARY KEY, project_id TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS session_titles(session_id TEXT PRIMARY KEY, title TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS memories_recent ON memories(project_id, created_at DESC);
 `;
 export class Store {
   readonly db: Database;
   constructor(directory: string) {
-    privateDir(directory);
-    const path = stateDatabasePath(directory);
-    const fd = openSync(
-      path,
-      constants.O_CREAT |
-        constants.O_RDWR |
-        constants.O_NOFOLLOW |
-        constants.O_NONBLOCK,
-      0o600,
-    );
+    this.db = openPrivateDatabase(directory, stateDatabasePath(directory));
     try {
-      const stat = fstatSync(fd);
-      if (
-        !stat.isFile() ||
-        stat.nlink !== 1 ||
-        (process.getuid && stat.uid !== process.getuid())
-      )
-        throw new Error('unsafe database');
-    } finally {
-      closeSync(fd);
-    }
-    if (lstatSync(path).isSymbolicLink()) throw new Error('unsafe database');
-    if ((lstatSync(path).mode & 0o777) !== 0o600) chmodSync(path, 0o600);
-    this.db = new Database(path);
-    try {
-      this.db.exec('PRAGMA busy_timeout=350; PRAGMA synchronous=NORMAL;');
-      this.db.exec('PRAGMA journal_mode=WAL;');
       this.db.transaction(() => {
         this.db.exec(schema);
-        this.db.exec(telemetrySchema);
       })();
     } catch (e) {
       this.db.close();
       throw e;
     }
   }
+
   close(): void {
     this.db.close();
   }
@@ -108,13 +75,6 @@ export class Store {
         return result.changes > 0;
       })
       .immediate();
-  }
-  title(session: string, title: string, now = Date.now()): void {
-    this.db
-      .query(
-        'INSERT INTO session_titles VALUES(?,?,?) ON CONFLICT(session_id) DO UPDATE SET title=excluded.title, updated_at=excluded.updated_at',
-      )
-      .run(session, title, now);
   }
   checkpoint(
     project: string,
@@ -230,5 +190,24 @@ export class Store {
         this.db.query('DELETE FROM sessions WHERE last_seen < ?').run(cutoff);
       })
       .immediate();
+  }
+}
+
+// Raw collector data in telemetry.sqlite. Separate from state.sqlite so hook writes never wait on it.
+export class SourceStore {
+  readonly db: Database;
+
+  constructor(directory: string) {
+    this.db = openPrivateDatabase(directory, telemetryDatabasePath(directory));
+    try {
+      this.db.exec(telemetryDdl);
+    } catch (e) {
+      this.db.close();
+      throw e;
+    }
+  }
+
+  close(): void {
+    this.db.close();
   }
 }
