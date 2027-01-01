@@ -14,7 +14,6 @@ import {
   safeText,
 } from '../core/memory/summary.ts';
 import { emptySummary } from '@hstack/utils/memory';
-import { lastAiTitle } from '../core/memory/ai-title.ts';
 import { selectContext } from '../core/context/selection.ts';
 import type { Settings } from '@hstack/utils/config';
 import { projectIdentity, tail } from './filesystem.ts';
@@ -89,8 +88,6 @@ export function checkpoint(event: HookEvent, settings: Settings): HookResult {
           window.size,
           window.truncated,
         );
-        const title = lastAiTitle(window.text);
-        if (title) store.title(event.session_id, title);
       } catch {}
     }
     store.checkpoint(project, event.session_id, event.hook_event_name, summary);

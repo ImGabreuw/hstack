@@ -17,25 +17,18 @@ export type SettingsPlan = {
 
 type Template = {
   env: Record<string, string>;
-  statusLine: Record<string, unknown>;
 };
 
 const template: Template = JSON.parse(
   readFileSync(new URL('./user-settings.json', import.meta.url), 'utf8'),
 );
-// A status line that ends like this was written by an hstack checkout, possibly at another path.
-const hstackStatusLine = /scripts\/status-line\/index\.ts"?$/;
 
-export function statusLineCommand(pluginRoot: string): string {
-  return `exec bun "${pluginRoot}/internal/scripts/status-line/index.ts"`;
-}
+// The status line was retired. An entry from an earlier hstack checkout would run a script that no longer exists.
+const retiredStatusLine = /scripts\/status-line\/index\.ts"?$/;
 
 // Computes the new settings.json and lists what conflicts with it. Writes nothing.
 // A value this machine already has is a conflict, never an overwrite.
-export function mergeSettings(
-  pluginRoot: string,
-  claudeHome: string,
-): SettingsPlan {
+export function mergeSettings(claudeHome: string): SettingsPlan {
   const path = join(claudeHome, 'settings.json');
   const existed = existsSync(path);
   const before = existed ? readFileSync(path, 'utf8') : '{}\n';
@@ -51,13 +44,8 @@ export function mergeSettings(
     }
   }
 
-  const command = statusLineCommand(pluginRoot);
-  const current: string | undefined = settings.statusLine?.command;
-  if (current === undefined || hstackStatusLine.test(current)) {
-    settings.statusLine = { ...template.statusLine, command };
-  } else {
-    conflicts.push(`statusLine is "${current}", not hstack's`);
-  }
+  if (retiredStatusLine.test(settings.statusLine?.command ?? ''))
+    delete settings.statusLine;
 
   return {
     path,
@@ -82,7 +70,7 @@ export function writeSettings(plan: SettingsPlan): void {
 }
 
 // Reads settings.json back and checks what hstack needs from it.
-export function verifySettings(pluginRoot: string, claudeHome: string): void {
+export function verifySettings(claudeHome: string): void {
   const path = join(claudeHome, 'settings.json');
   const settings = JSON.parse(readFileSync(path, 'utf8'));
   for (const [key, value] of Object.entries(template.env)) {
@@ -90,7 +78,7 @@ export function verifySettings(pluginRoot: string, claudeHome: string): void {
       throw new Error(`env.${key} in ${path} is not "${value}"`);
     }
   }
-  if (settings.statusLine?.command !== statusLineCommand(pluginRoot)) {
-    throw new Error(`statusLine in ${path} does not run this plugin copy`);
+  if (retiredStatusLine.test(settings.statusLine?.command ?? '')) {
+    throw new Error(`statusLine in ${path} still runs a retired hstack script`);
   }
 }
