@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CopyField } from '../../components/copy-field.tsx';
 import { Button } from '../../components/ui/button.tsx';
@@ -123,7 +122,6 @@ function Findings({ messages }: { messages: string[] }) {
 }
 
 function Overview({ graph, onOpen }: Pick<Props, 'graph' | 'onOpen'>) {
-  const flagged = [...new Set(graph.diagnostics.map((d) => d.file))];
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
 
   return (
@@ -139,21 +137,24 @@ function Overview({ graph, onOpen }: Pick<Props, 'graph' | 'onOpen'>) {
           {count}
         </NodeLink>
       ))}
-      {flagged.length > 0 && (
+      {graph.diagnostics.length > 0 && (
         <>
           <Heading>Findings ({graph.diagnostics.length})</Heading>
-          {flagged.slice(0, 6).map((file) => {
-            const node = byId.get(file);
+          {graph.diagnostics.map((d, i) => {
+            // Skipped files (oversized, unreadable, symlinks) have no node.
+            // Show their message as text so it stays visible.
+            const node = byId.get(d.file);
             return node ? (
-              <NodeLink key={file} node={node} onOpen={onOpen} />
-            ) : null;
+              <NodeLink key={i} node={node} onOpen={onOpen} />
+            ) : (
+              <p className="px-1.5 py-1 text-xs" key={i}>
+                <span className="block break-all text-muted-foreground">
+                  {d.file}
+                </span>
+                {d.message}
+              </p>
+            );
           })}
-          <Link
-            className="mt-2 inline-block px-1.5 text-xs text-primary hover:underline"
-            href="/diagnostics"
-          >
-            See all in Diagnostics
-          </Link>
         </>
       )}
     </>

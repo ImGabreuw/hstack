@@ -25,7 +25,7 @@ flowchart LR
 | `explorer/src/request.ts` | Valida respostas da API antes que a interface as use. |
 | `explorer/src/lib/` | Guarda os tipos do grafo e transformações sem estado da interface. |
 | `explorer/src/hooks/use-polling-resource.ts` | Controla atualizações periódicas, cancelamento, dados antigos e erros da API. |
-| `explorer/src/app/(explorer)/` | Rotas do Next.js (`/`, `/usage`, `/sessions`, `/sessions/[id]`, `/diagnostics`, `/report`). Cada página lê `searchParams` no servidor e passa os filtros como props. O layout compartilhado fica em `(explorer)/layout.tsx`. |
+| `explorer/src/app/(explorer)/` | Rotas do Next.js (`/`, `/usage`, `/sessions`, `/sessions/[id]`, `/diagnostics`). Cada página lê `searchParams` no servidor e passa os filtros como props. O layout compartilhado fica em `(explorer)/layout.tsx`. |
 | `explorer/src/features/` | Uma pasta por tela, com o componente da tela e os hooks dela. `shell/` guarda o cabeçalho, o contexto global e os filtros. Não há componente central com estado da interface. |
 | `explorer/src/lib/filters.ts` | Valida `days` e `project` vindos da URL. Valores inválidos viram o padrão. |
 | `explorer/src/components/ui/` | Peças de interface reutilizáveis. `icon.tsx` mapeia nomes semânticos para ícones do Lucide. |
@@ -63,7 +63,7 @@ O desenho segue o grafo do Obsidian: `features/graph/scene.ts` roda a simulaçã
 
 - Para adicionar um tipo de nó ou relação, atualize `explorer/src/lib/graph-types.ts`, a extração em `explorer/src/scanner/` (um tipo de nó é uma linha em `classify.ts`, um formato novo é um `Extractor` registrado em `index.ts`) e a validação em `explorer/src/request.ts`.
 - Para alterar filtros, associações ou layout do grafo, atualize `explorer/src/lib/graph-model.ts` ou os componentes em `explorer/src/features/graph/`. Mantenha regras de apresentação fora do scanner.
-- Para mostrar um novo detector ou mudar um limiar, edite `packages/contracts/src/findings.ts` e suba `DETECTOR_VERSION`. A seção Report lê esse catálogo. Se o detector medir um tamanho por unidade, adicione a consulta de amostras em `packages/storage/src/findings-read.ts`. O histograma é calculado em `packages/storage/src/histogram.ts`. O gráfico é desenhado em `src/features/report/distribution-chart.tsx` com os componentes de chart do shadcn/ui (`src/components/ui/chart.tsx`, sobre Recharts).
+- Para mostrar um novo detector ou mudar um limiar, edite `packages/contracts/src/findings.ts` e suba `DETECTOR_VERSION`. A tela Diagnostics lê esse catálogo. Se o detector medir um tamanho por unidade, adicione a consulta de amostras em `packages/storage/src/findings-read.ts`. O histograma é calculado em `packages/storage/src/histogram.ts`. O gráfico é desenhado em `src/features/diagnostics/distribution-chart.tsx` com os componentes de chart do shadcn/ui (`src/components/ui/chart.tsx`, sobre Recharts).
 - Para adicionar uma métrica de uso, atualize `Usage` em `packages/contracts/src/usage.ts`, a consulta em `packages/storage/src/node.ts`, a rota de uso e as telas que exibem o resultado.
 - Para adicionar filtros à API de uso, valide e limite os parâmetros em `explorer/src/app/api/usage/route.ts`. Mantenha SQL no repositório de storage. Não coloque SQL na rota ou nos componentes.
 - Para adicionar outra rota, mantenha a resposta no servidor, valide a origem local e crie um parser correspondente em `explorer/src/request.ts`.

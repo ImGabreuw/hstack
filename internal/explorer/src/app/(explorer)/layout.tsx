@@ -22,7 +22,6 @@ const sections = [
   { href: '/usage', label: 'Usage', icon: 'usage' },
   { href: '/sessions', label: 'Sessions', icon: 'sessions' },
   { href: '/diagnostics', label: 'Diagnostics', icon: 'diagnostics' },
-  { href: '/report', label: 'Report', icon: 'report' },
 ] as const satisfies ReadonlyArray<{
   href: string;
   label: string;

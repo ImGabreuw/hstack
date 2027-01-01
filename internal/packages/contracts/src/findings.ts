@@ -32,32 +32,33 @@ export const detectorNames = [
 
 export type DetectorName = (typeof detectorNames)[number];
 
-// A threshold on one measured value per unit. The Report screen plots the units as a histogram.
+// A threshold on one measured value per unit. The Diagnostics screen plots the units as a histogram.
 export type Distribution = {
   unit: 'tokens' | 'chars';
-  // What one sample is, in the words the Report screen shows.
+  // What one sample is, in the words the Diagnostics screen shows.
   population: string;
   threshold: number;
 };
 
 export type DetectorInfo = {
   label: string;
-  indicates: string;
+  // What to do about a finding.
+  action: string;
   rule: string;
   distribution: Distribution | null;
 };
 
-// In the order the Report screen lists them.
+// In the order the Diagnostics screen lists them.
 export const detectors: Record<DetectorName, DetectorInfo> = {
   listed_never_invoked: {
     label: 'Listed, never invoked',
-    indicates: 'A skill or agent is listed in many sessions and never used. Its listing costs context each time.',
+    action: 'Remove or disable what you never use.',
     rule: `Listed in at least ${THRESHOLDS.listedMinSessions} sessions, with no invocation.`,
     distribution: null,
   },
   large_tool_result_kept: {
     label: 'Large tool result kept',
-    indicates: 'A large tool result stayed in context for many requests after it was needed.',
+    action: 'Narrow the output, or delegate the read to a subagent.',
     rule: `At least ${THRESHOLDS.largeResultMinTokens} tokens, resident for at least ${THRESHOLDS.largeResultMinRequests} requests.`,
     distribution: {
       unit: 'tokens',
@@ -67,13 +68,13 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   },
   file_reread_unchanged: {
     label: 'File reread unchanged',
-    indicates: 'A file was read again with no write in between, so the second read repeats known content.',
+    action: 'Reuse the content already in context.',
     rule: `Read at least ${THRESHOLDS.rereadMinCount} times with no write between reads.`,
     distribution: null,
   },
   cache_rebuilt_mid_session: {
     label: 'Cache rebuilt mid-session',
-    indicates: 'A request wrote most of the previous context to the cache again.',
+    action: 'Avoid changing model, tools, or rules mid-session.',
     rule: `At least ${THRESHOLDS.cacheRebuildMinWriteTokens} tokens written, and cache reads under half the previous context.`,
     distribution: {
       unit: 'tokens',
@@ -83,7 +84,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   },
   heavy_initial_context: {
     label: 'Heavy initial context',
-    indicates: 'A session began with a large context, and every later request paid for it again.',
+    action: 'Trim rules, memory, and tool listings.',
     rule: `Context in the first request at least ${THRESHOLDS.heavyInitialMinTokens} tokens, in a session with 2 or more requests.`,
     distribution: {
       unit: 'tokens',
@@ -93,13 +94,13 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   },
   heavy_auxiliary_requests: {
     label: 'Heavy auxiliary requests',
-    indicates: 'Requests outside the main thread use a large share of a project’s tokens.',
+    action: 'Review which subagents and background calls you need.',
     rule: `At least ${THRESHOLDS.auxiliaryMinShare * 100}% of a project’s tokens, with at least ${THRESHOLDS.auxiliaryMinRequests} requests.`,
     distribution: null,
   },
   verbose_hook_context: {
     label: 'Verbose hook context',
-    indicates: 'A hook injects a lot of text on every run.',
+    action: 'Shorten the text the hook injects.',
     rule: `At least ${THRESHOLDS.hookMinRuns} runs, averaging ${THRESHOLDS.hookMinCharsPerRun} characters or more.`,
     distribution: {
       unit: 'chars',
@@ -109,7 +110,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   },
   prolonged_high_context: {
     label: 'Prolonged high context',
-    indicates: 'Many requests in a row ran with a large context.',
+    action: 'Compact or start a new session earlier.',
     rule: `At least ${THRESHOLDS.highContextMinRequests} main-thread requests in a row, each with at least ${THRESHOLDS.highContextTokens} context tokens.`,
     distribution: {
       unit: 'tokens',
@@ -119,7 +120,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   },
   repeated_tool_failure: {
     label: 'Repeated tool failure',
-    indicates: 'A tool failed again and again within one prompt.',
+    action: 'Fix the cause instead of retrying.',
     rule: `At least ${THRESHOLDS.failureMinCount} failures of one tool in one prompt.`,
     distribution: null,
   },
