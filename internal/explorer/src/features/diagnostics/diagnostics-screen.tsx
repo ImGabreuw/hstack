@@ -7,6 +7,7 @@ import { Icon } from '../../components/ui/icon.tsx';
 import type { UsageFilters } from '../../lib/filters.ts';
 import { UsageFilterBar } from '../shell/usage-filters.tsx';
 import { projectNames, useUsage } from '../usage/use-usage.ts';
+import { CollectorHealthPanel } from './collector-health-panel.tsx';
 import { DetectorDetail } from './detector-detail.tsx';
 import { byImpact, DetectorList } from './detector-list.tsx';
 import { useReport } from './use-report.ts';
@@ -30,6 +31,7 @@ export function DiagnosticsScreen({ filters }: { filters: UsageFilters }) {
       )}
       <div className="mx-auto max-w-350 p-4 lg:p-6">
         <Header report={report} ranked={ranked} />
+        <CollectorHealthPanel />
         {!report && (
           <p className="text-sm text-muted-foreground" role="status">
             Loading…
