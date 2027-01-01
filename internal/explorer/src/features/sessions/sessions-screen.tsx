@@ -6,9 +6,10 @@ import { rowText } from '../../types.ts';
 import { DataTable } from '../../components/data-table.tsx';
 import type { UsageFilters } from '../../lib/filters.ts';
 import { Section } from '../shared/section.tsx';
+import { PageHeader, PageNotice, pageClass } from '../shared/page.tsx';
 import { UsageFilterBar } from '../shell/usage-filters.tsx';
 import { MetricCards } from '../usage/usage-screen.tsx';
-import { projectNames, useUsage } from '../usage/use-usage.ts';
+import { projectLabel, projectOptions, useUsage } from '../usage/use-usage.ts';
 
 // Sessions without a title yet (the title is written after the first exchange) fall back to a short id.
 function withSessionLabel(row: UsageRow): UsageRow {
@@ -29,23 +30,20 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
 
   return (
     <>
-      <UsageFilterBar filters={filters} projects={projectNames(usage)} />
-      {message && (
-        <p aria-live="polite" className="px-6 pt-3 text-sm text-chart-3">
-          {message}
-        </p>
-      )}
-      <div className="mx-auto max-w-350 p-4 lg:p-6">
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">
-          Sessions and prompts
-        </h2>
+      <UsageFilterBar filters={filters} projects={projectOptions(usage)} />
+      <PageNotice message={message} />
+      <div className={pageClass}>
+        <PageHeader title="Sessions" />
         <MetricCards usage={usage} />
         <Section title="Sessions">
           <DataTable
-            rows={(usage?.sessions ?? []).map(withSessionLabel)}
+            rows={(usage?.sessions ?? []).map((row) => ({
+              ...withSessionLabel(row),
+              project: projectLabel(usage, rowText(row.project_id)),
+            }))}
             columns={[
               'title',
-              'project_id',
+              'project',
               'requests',
               'total',
               'last_recorded_at',

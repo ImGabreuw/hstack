@@ -27,8 +27,27 @@ export function useUsage(filters: UsageFilters): {
   return { usage: resourceData(state), message: resourceMessage(state) };
 }
 
-export function projectNames(usage: Usage | null): string[] {
-  return (usage?.projects ?? [])
-    .map((row) => rowText(row.project_id))
-    .filter((project) => project !== '');
+export type ProjectOption = { id: string; label: string };
+
+// Two folders can share a name, so a repeated name falls back to its path.
+export function projectOptions(usage: Usage | null): ProjectOption[] {
+  const rows = usage?.projects ?? [];
+  const names = rows.map((row) => rowText(row.name));
+
+  return rows
+    .map((row, index) => {
+      const id = rowText(row.project_id);
+      const name = names[index]!;
+      const repeated = names.indexOf(name) !== names.lastIndexOf(name);
+      const label = (repeated ? rowText(row.root_path) : name) || id;
+
+      return { id, label };
+    })
+    .filter((project) => project.id !== '');
+}
+
+export function projectLabel(usage: Usage | null, id: string): string {
+  return (
+    projectOptions(usage).find((project) => project.id === id)?.label ?? id
+  );
 }

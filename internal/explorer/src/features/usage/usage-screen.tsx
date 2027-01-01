@@ -4,9 +4,11 @@ import type { Usage } from '@hstack/contracts/usage';
 import { fmt, formatTimestamp } from '../../types.ts';
 import { DataTable } from '../../components/data-table.tsx';
 import type { UsageFilters } from '../../lib/filters.ts';
+import { MetricGrid } from '../shared/metric-cards.tsx';
 import { Section } from '../shared/section.tsx';
+import { PageHeader, PageNotice, pageClass } from '../shared/page.tsx';
 import { UsageFilterBar } from '../shell/usage-filters.tsx';
-import { projectNames, useUsage } from './use-usage.ts';
+import { projectOptions, useUsage } from './use-usage.ts';
 
 type TokenCategory = { key: string; label: string; color: string };
 
@@ -47,25 +49,18 @@ export function MetricCards({ usage }: { usage: Usage | null }) {
   const totals = metricTotals(usage);
   const metrics = [
     { label: 'Tokens processed', value: totals.total },
-    { label: 'Model requests', value: usage?.totals?.requests },
+    { label: 'Requests', value: usage?.totals?.requests },
     { label: 'Cache read share', value: cacheReadShare(totals) },
     { label: 'Incomplete requests', value: usage?.totals?.incomplete },
   ];
 
   return (
-    <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-      {metrics.map((metric) => (
-        <article
-          className="flex min-h-24 flex-col justify-between gap-2 rounded-lg border border-border bg-card p-4"
-          key={metric.label}
-        >
-          <p className="text-xs text-muted-foreground">{metric.label}</p>
-          <p className="text-2xl font-semibold tabular-nums">
-            {fmt(metric.value)}
-          </p>
-        </article>
-      ))}
-    </div>
+    <MetricGrid
+      metrics={metrics.map(({ label, value }) => ({
+        label,
+        value: fmt(value),
+      }))}
+    />
   );
 }
 
@@ -87,7 +82,10 @@ function CollectorSection({ usage }: { usage: Usage | null }) {
   ];
 
   return (
-    <Section title="Latest data">
+    <Section
+      title="Latest data"
+      description="Missing periods are unknown, not zero. Metrics export every 60 seconds, so totals can lag by up to one minute."
+    >
       <dl className="space-y-2 text-sm">
         {receipts.map(([label, at]) => (
           <div className="flex justify-between" key={label}>
@@ -98,10 +96,6 @@ function CollectorSection({ usage }: { usage: Usage | null }) {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Missing periods are unknown, not zero. Metrics export every 60 seconds,
-        so totals can lag by up to one minute.
-      </p>
     </Section>
   );
 }
@@ -154,28 +148,22 @@ export function UsageScreen({ filters }: { filters: UsageFilters }) {
 
   return (
     <>
-      <UsageFilterBar
-        filters={filters}
-        projects={projectNames(usage)}
-      />
-      {message && (
-        <p aria-live="polite" className="px-6 pt-3 text-sm text-chart-3">
-          {message}
-        </p>
-      )}
-      <div className="mx-auto max-w-350 p-4 lg:p-6">
+      <UsageFilterBar filters={filters} projects={projectOptions(usage)} />
+      <PageNotice message={message} />
+      <div className={pageClass}>
         {!usage && (
           <p className="pb-4 text-sm text-muted-foreground" role="status">
             Loading telemetry…
           </p>
         )}
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">
-          Token usage
-        </h2>
+        <PageHeader title="Usage" />
         <MetricCards usage={usage} />
         <TokenBreakdown usage={usage} />
         <CollectorSection usage={usage} />
-        <Section title="Skill usage">
+        <Section
+          title="Skill usage"
+          description="Invocations from transcripts. Carried tokens are the context a skill body kept loaded across requests. Requests are not linked to a skill, so this is context cost, not the requests a skill made."
+        >
           <DataTable
             rows={usage?.skills ?? []}
             columns={[
@@ -186,23 +174,17 @@ export function UsageScreen({ filters }: { filters: UsageFilters }) {
               'carried_tokens',
             ]}
           />
-          <p className="mt-3 text-xs text-muted-foreground">
-            Invocations from transcripts. Carried tokens are the context a skill
-            body kept loaded across requests. Requests are not linked to a skill,
-            so this is context cost, not the requests a skill made.
-          </p>
         </Section>
-        <Section title="Rules loaded">
-          <DataTable
-            rows={usage?.rules ?? []}
-            columns={['rule', 'loads']}
-          />
-          <p className="mt-3 text-xs text-muted-foreground">
-            Instruction files Claude Code loaded into context, counted once per
-            load.
-          </p>
+        <Section
+          title="Rules loaded"
+          description="Instruction files Claude Code loaded into context, counted once per load."
+        >
+          <DataTable rows={usage?.rules ?? []} columns={['rule', 'loads']} />
         </Section>
-        <Section title="Agent usage">
+        <Section
+          title="Agent usage"
+          description="Requests made by subagents, grouped by agent name. Requests outside a subagent show as 'outside any agent'."
+        >
           <DataTable
             rows={usage?.agents ?? []}
             columns={[
@@ -215,10 +197,6 @@ export function UsageScreen({ filters }: { filters: UsageFilters }) {
               'total',
             ]}
           />
-          <p className="mt-3 text-xs text-muted-foreground">
-            Requests made by subagents, grouped by agent name. Requests outside
-            a subagent show as "outside any agent".
-          </p>
         </Section>
         <Section title="Models and effort">
           <DataTable

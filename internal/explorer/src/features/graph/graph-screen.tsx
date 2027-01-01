@@ -8,6 +8,7 @@ import {
   usePollingResource,
 } from '../../hooks/use-polling-resource.ts';
 import { useExplorer } from '../shell/explorer-context.tsx';
+import { pageTitleClass } from '../shared/page.tsx';
 import { useUsage } from '../usage/use-usage.ts';
 
 // The graph shows component observations for the default range. Filters belong to the Usage, Sessions and Diagnostics pages.
@@ -29,10 +30,10 @@ export function GraphScreen() {
     return (
       // 61px is the shell header: the graph fills the rest of the window.
       <div className="flex h-[calc(100dvh-61px)] min-h-100 flex-col">
-        <div className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2">
-          <h2 className="mr-auto text-base font-semibold">Dependency graph</h2>
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 lg:px-6">
+          <h2 className={`mr-auto ${pageTitleClass}`}>Graph</h2>
           {graphState.status === 'stale' && (
-            <p aria-live="polite" className="text-sm text-amber-600">
+            <p aria-live="polite" className="text-sm text-chart-3">
               Showing the previous graph. {resourceMessage(graphState)}
             </p>
           )}

@@ -14,8 +14,11 @@ import { histogramRows, type HistogramRow } from './histogram-rows.ts';
 import { HistogramTable } from './histogram-table.tsx';
 
 const chartConfig = {
-  below: { label: 'Below threshold', color: 'var(--muted-foreground)' },
-  above: { label: 'At or above threshold', color: 'var(--warning)' },
+  below: {
+    label: 'Below threshold',
+    color: 'color-mix(in srgb, var(--muted-foreground) 45%, transparent)',
+  },
+  above: { label: 'At or above threshold', color: 'var(--primary)' },
 } satisfies ChartConfig;
 
 const valueLabel = (
@@ -32,11 +35,14 @@ function Legend({ threshold, share }: { threshold: string; share: number }) {
   return (
     <>
       <span className="flex items-center gap-1.5">
-        <span aria-hidden className="size-2.5 rounded-sm bg-muted-foreground" />
+        <span
+          aria-hidden
+          className="size-2.5 rounded-sm bg-muted-foreground/45"
+        />
         Below {threshold}
       </span>
       <span className="flex items-center gap-1.5">
-        <span aria-hidden className="size-2.5 rounded-sm bg-warning" />
+        <span aria-hidden className="size-2.5 rounded-sm bg-primary" />
         At or above:{' '}
         <strong className="font-semibold text-foreground">{share}%</strong>
       </span>
