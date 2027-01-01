@@ -59,7 +59,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   large_tool_result_kept: {
     label: 'Large tool result kept',
     action: 'Narrow the output, or delegate the read to a subagent.',
-    rule: `At least ${THRESHOLDS.largeResultMinTokens} tokens, resident for at least ${THRESHOLDS.largeResultMinRequests} requests.`,
+    rule: `At least ${THRESHOLDS.largeResultMinTokens.toLocaleString('en-US')} tokens, resident for at least ${THRESHOLDS.largeResultMinRequests} requests.`,
     distribution: {
       unit: 'tokens',
       population: 'Each tool result, by the tokens it adds to context',
@@ -75,7 +75,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   cache_rebuilt_mid_session: {
     label: 'Cache rebuilt mid-session',
     action: 'Avoid changing model, tools, or rules mid-session.',
-    rule: `At least ${THRESHOLDS.cacheRebuildMinWriteTokens} tokens written, and cache reads under half the previous context.`,
+    rule: `At least ${THRESHOLDS.cacheRebuildMinWriteTokens.toLocaleString('en-US')} tokens written, and cache reads under half the previous context.`,
     distribution: {
       unit: 'tokens',
       population: 'Each main-thread request, by tokens written to the cache',
@@ -85,7 +85,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   heavy_initial_context: {
     label: 'Heavy initial context',
     action: 'Trim rules, memory, and tool listings.',
-    rule: `Context in the first request at least ${THRESHOLDS.heavyInitialMinTokens} tokens, in a session with 2 or more requests.`,
+    rule: `Context in the first request at least ${THRESHOLDS.heavyInitialMinTokens.toLocaleString('en-US')} tokens, in a session with 2 or more requests.`,
     distribution: {
       unit: 'tokens',
       population: 'Each session, by context in its first request',
@@ -101,7 +101,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   verbose_hook_context: {
     label: 'Verbose hook context',
     action: 'Shorten the text the hook injects.',
-    rule: `At least ${THRESHOLDS.hookMinRuns} runs, averaging ${THRESHOLDS.hookMinCharsPerRun} characters or more.`,
+    rule: `At least ${THRESHOLDS.hookMinRuns} runs, averaging ${THRESHOLDS.hookMinCharsPerRun.toLocaleString('en-US')} characters or more.`,
     distribution: {
       unit: 'chars',
       population: 'Each hook injection, by characters it adds',
@@ -111,7 +111,7 @@ export const detectors: Record<DetectorName, DetectorInfo> = {
   prolonged_high_context: {
     label: 'Prolonged high context',
     action: 'Compact or start a new session earlier.',
-    rule: `At least ${THRESHOLDS.highContextMinRequests} main-thread requests in a row, each with at least ${THRESHOLDS.highContextTokens} context tokens.`,
+    rule: `At least ${THRESHOLDS.highContextMinRequests} main-thread requests in a row, each with at least ${THRESHOLDS.highContextTokens.toLocaleString('en-US')} context tokens.`,
     distribution: {
       unit: 'tokens',
       population: 'Each main-thread request, by context tokens',
