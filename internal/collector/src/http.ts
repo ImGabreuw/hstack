@@ -1,5 +1,5 @@
-import type { Store } from '@hstack/storage/bun';
-import { writeBatch, writeMetricPoints } from '@hstack/storage/telemetry';
+import type { SourceStore } from '@hstack/storage/bun';
+import { writeSourceRecords } from '@hstack/storage/source';
 import { normalize, parseEnvelope } from './normalize.ts';
 import { normalizeMetrics } from './metrics.ts';
 
@@ -15,7 +15,7 @@ const localHosts = new Set(['127.0.0.1', 'localhost']);
 const signalPaths = new Set(['/v1/logs', '/v1/metrics']);
 
 // Process-local counters only. Health output never includes session content.
-export function createFetchHandler(store: Store, startedAt = Date.now()) {
+export function createFetchHandler(source: SourceStore, startedAt = Date.now()) {
   const health = {
     logs: { accepted: 0, rejected: 0, lastAcceptedAt: null } as SignalHealth,
     metrics: { accepted: 0, rejected: 0, lastAcceptedAt: null } as SignalHealth,
@@ -67,26 +67,22 @@ export function createFetchHandler(store: Store, startedAt = Date.now()) {
     if (accepted > 0) signal.lastAcceptedAt = now;
   }
 
+  function unavailable(): Response {
+    health.databaseFailures += 1;
+    return new Response(null, { status: 503, headers: { 'Retry-After': '1' } });
+  }
+
   function handleLogs(value: unknown, now: number): Response {
     const envelope = parseEnvelope(value);
     if (!envelope) return new Response(null, { status: 400 });
 
     const batch = normalize(envelope, now);
     try {
-      writeBatch(store, batch.requests, batch.events);
+      writeSourceRecords(source.db, batch.source, now);
     } catch {
-      health.databaseFailures += 1;
-      return new Response(null, {
-        status: 503,
-        headers: { 'Retry-After': '1' },
-      });
+      return unavailable();
     }
-    record(
-      health.logs,
-      batch.requests.length + batch.events.length,
-      batch.rejected,
-      now,
-    );
+    record(health.logs, batch.source.length, batch.rejected, now);
     if (batch.rejected === 0) return Response.json({});
     return Response.json({
       partialSuccess: {
@@ -99,15 +95,16 @@ export function createFetchHandler(store: Store, startedAt = Date.now()) {
   function handleMetrics(value: unknown, now: number): Response {
     const batch = normalizeMetrics(value, now);
     try {
-      writeMetricPoints(store, batch.points, now);
+      writeSourceRecords(source.db, batch.source, now);
     } catch {
-      health.databaseFailures += 1;
-      return new Response(null, {
-        status: 503,
-        headers: { 'Retry-After': '1' },
-      });
+      return unavailable();
     }
-    record(health.metrics, batch.points.length, batch.rejectedDataPoints, now);
+    record(
+      health.metrics,
+      batch.source.length,
+      batch.rejectedDataPoints,
+      now,
+    );
     if (batch.rejectedDataPoints === 0) return Response.json({});
     return Response.json({
       partialSuccess: {

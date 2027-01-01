@@ -1,27 +1,26 @@
 export type UsageRow = Record<string, unknown>;
 
+// Read from telemetry.sqlite usage_ and report_ tables. Rows use the keys the Explorer tables show.
 export type Usage = {
   totals: UsageRow | null;
   projects: UsageRow[];
   sessions: UsageRow[];
-  turns: UsageRow[];
+  prompts: UsageRow[];
   skills: UsageRow[];
-  // Instruction files loaded, by path and load reason. Native instruction_load events.
+  // Instruction files loaded into context, by name.
   rules: UsageRow[];
   agents: UsageRow[];
   models: UsageRow[];
   timeline: UsageRow[];
   events: UsageRow[];
+  // Daily component rollups, summed over the window. Not filtered by session.
   components: UsageRow[];
-  diagnostics: UsageRow[];
   // Native metric token totals by dimension (input, output, cacheRead, cacheCreation). Account-wide.
   metricTokens: UsageRow[];
-  // Latest subscription sample per window (five_hour, seven_day). Account-wide.
-  subscription: UsageRow[];
-  // Last receipt per signal, in epoch milliseconds. Null when nothing was received.
+  // Latest time of each source, in epoch milliseconds. Null when that source has no data.
   collector: {
-    logsLastAt: number | null;
+    requestsLastAt: number | null;
     metricsLastAt: number | null;
-    quotaLastAt: number | null;
+    transcriptLastAt: number | null;
   };
 };

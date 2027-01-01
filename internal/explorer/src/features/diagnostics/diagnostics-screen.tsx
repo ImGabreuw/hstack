@@ -139,21 +139,16 @@ export function DiagnosticsScreen({ filters }: { filters: UsageFilters }) {
         <Section title="Structural findings">
           <DataTable rows={structuralFindings} columns={['file', 'message']} />
         </Section>
-        <Section title="Repeated activity">
-          <p className="mb-3 text-xs text-muted-foreground">
-            5+ repeated fingerprints per session warrant review. They do not
-            prove waste.
-          </p>
-          <DataTable
-            rows={usage?.diagnostics ?? []}
-            columns={['component', 'kind', 'count']}
-          />
-        </Section>
         <Section title="Component observations">
           <DataTable
             rows={usage?.components ?? []}
-            columns={['kind', 'component', 'status', 'count', 'duration']}
+            columns={['kind', 'component', 'invocations', 'carried_tokens']}
           />
+          <p className="mt-3 text-xs text-muted-foreground">
+            Daily rollups for the project filter. The session filter does not
+            apply. Carried tokens are context tokens each component kept
+            loaded across requests.
+          </p>
         </Section>
       </div>
     </>

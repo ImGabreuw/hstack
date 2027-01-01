@@ -34,17 +34,17 @@ import {
   isFlagged,
   statusLabels,
   timelineTree,
-  turnHeading,
+  promptHeading,
   type TimelineRow,
-  type TurnNode,
+  type PromptNode,
 } from '../../lib/session-timeline.ts';
 import { activityStyle } from './activity-style.ts';
 
-type TimelineNode = TimelineRow | TurnNode;
+type TimelineNode = TimelineRow | PromptNode;
 
-const isTurn = (node: TimelineNode): node is TurnNode => 'subRows' in node;
+const isPrompt = (node: TimelineNode): node is PromptNode => 'subRows' in node;
 
-// Filtering keeps a turn when one of its activities matches. Sorting reorders activities inside their turn.
+// Filtering keeps a prompt when one of its activities matches. Sorting reorders activities inside their prompt.
 const features = tableFeatures({
   ...sortingFeatures,
   columnFilteringFeature,
@@ -59,24 +59,24 @@ const helper = createColumnHelper<typeof features, TimelineNode>();
 // Columns read the labels a reader sees, so filter options and sort order match the table.
 const columns = helper.columns([
   helper.accessor(
-    (node) => (isTurn(node) ? undefined : activityLabels[node.kind]),
+    (node) => (isPrompt(node) ? undefined : activityLabels[node.kind]),
     { id: 'kind', header: 'Type', filterFn: 'equals' },
   ),
-  helper.accessor((node) => (isTurn(node) ? undefined : node.label), {
+  helper.accessor((node) => (isPrompt(node) ? undefined : node.label), {
     id: 'label',
     header: 'Activity',
     filterFn: 'equals',
   }),
-  helper.accessor((node) => (isTurn(node) ? undefined : node.offsetMs), {
+  helper.accessor((node) => (isPrompt(node) ? undefined : node.offsetMs), {
     id: 'offsetMs',
     header: 'Started',
   }),
   helper.accessor(
-    (node) => (isTurn(node) ? undefined : (node.durationMs ?? undefined)),
+    (node) => (isPrompt(node) ? undefined : (node.durationMs ?? undefined)),
     { id: 'durationMs', header: 'Duration' },
   ),
   helper.accessor(
-    (node) => (isTurn(node) ? undefined : statusLabels[node.status]),
+    (node) => (isPrompt(node) ? undefined : statusLabels[node.status]),
     { id: 'status', header: 'Status', filterFn: 'equals' },
   ),
 ]);
@@ -126,7 +126,7 @@ function ActivityRow({ row }: { row: TimelineRow }) {
 export function ActivityTable({ rows }: { rows: TimelineRow[] }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  // Turns start collapsed. The session refreshes and hands over new row objects, so autoResetExpanded stays off to keep what the reader opened.
+  // Prompts start collapsed. The session refreshes and hands over new row objects, so autoResetExpanded stays off to keep what the reader opened.
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const data = useMemo<TimelineNode[]>(() => timelineTree(rows), [rows]);
 
@@ -135,7 +135,7 @@ export function ActivityTable({ rows }: { rows: TimelineRow[] }) {
     data,
     columns,
     getRowId: (node) => node.id,
-    getSubRows: (node) => (isTurn(node) ? node.subRows : undefined),
+    getSubRows: (node) => (isPrompt(node) ? node.subRows : undefined),
     filterFromLeafRows: true,
     autoResetExpanded: false,
     state: { sorting, columnFilters, expanded },
@@ -158,10 +158,10 @@ export function ActivityTable({ rows }: { rows: TimelineRow[] }) {
   const setFilter = (id: string, value: string) =>
     table.getColumn(id)?.setFilterValue(value || undefined);
 
-  // Counted from the filtered model: a collapsed turn hides its activities, but they still match.
+  // Counted from the filtered model: a collapsed prompt hides its activities, but they still match.
   const matched = table
     .getFilteredRowModel()
-    .rows.reduce((count, turn) => count + turn.subRows.length, 0);
+    .rows.reduce((count, prompt) => count + prompt.subRows.length, 0);
 
   return (
     <div className="flex flex-col gap-3">
@@ -222,7 +222,7 @@ export function ActivityTable({ rows }: { rows: TimelineRow[] }) {
           </TableHeader>
           <TableBody>
             {table.getExpandedRowModel().rows.map((row) => {
-              if (!isTurn(row.original))
+              if (!isPrompt(row.original))
                 return <ActivityRow key={row.id} row={row.original} />;
 
               const count = `${row.subRows.length} ${row.subRows.length === 1 ? 'activity' : 'activities'}`;
@@ -245,7 +245,7 @@ export function ActivityTable({ rows }: { rows: TimelineRow[] }) {
                           row.getIsExpanded() ? 'chevronDown' : 'chevronRight'
                         }
                       />
-                      {turnHeading(row.original.turnNumber)}
+                      {promptHeading(row.original.promptNumber)}
                       <span className="text-xs font-normal text-muted-foreground">
                         {count}
                       </span>

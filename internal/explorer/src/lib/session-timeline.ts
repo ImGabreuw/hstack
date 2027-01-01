@@ -3,11 +3,11 @@ import type {
   ActivityStatus,
   SessionActivity,
   SessionDetail,
-  SessionTurn,
+  SessionPrompt,
 } from '@hstack/contracts/session';
 
 // Heuristic thresholds for context-pressure notes. They flag, they do not block.
-export const skillsPerTurnWarning = 3;
+export const skillsPerPromptWarning = 3;
 export const rulesPerSessionWarning = 8;
 
 export const activityLabels: Record<ActivityKind, string> = {
@@ -22,8 +22,8 @@ export const activityLabels: Record<ActivityKind, string> = {
 
 export type TimelineGroup = {
   key: string;
-  // 0 is the lead group: activity before the first turn, such as session-start rules.
-  turnNumber: number;
+  // 0 is the lead group: activity before the first prompt, such as session-start rules.
+  promptNumber: number;
   startedAt: number;
   endedAt: number;
   requests: number;
@@ -48,7 +48,7 @@ export const statusLabels: Record<ActivityStatus, string> = {
 // One row per activity, in the order it happened. Raw values stay here so filters and sorts compare data, not labels.
 export type TimelineRow = {
   id: string;
-  turnNumber: number;
+  promptNumber: number;
   kind: ActivityKind;
   name: string;
   label: string;
@@ -58,56 +58,56 @@ export type TimelineRow = {
   status: ActivityStatus;
 };
 
-// Each activity belongs to its turn. Activity without a known turn goes to the last turn that started before it.
+// Each activity belongs to its prompt. Activity without a known prompt goes to the last prompt that started before it.
 export function groupTimeline(detail: SessionDetail): TimelineGroup[] {
-  const turnNumbers = new Map<string, number>(
-    detail.turns.map((turn, index) => [turn.id, index + 1]),
+  const promptNumbers = new Map<string, number>(
+    detail.prompts.map((prompt, index) => [prompt.id, index + 1]),
   );
   const buckets = new Map<number, SessionActivity[]>();
 
   for (const activity of detail.activities) {
     const number =
-      (activity.turnId && turnNumbers.get(activity.turnId)) ||
-      turnNumberAt(detail.turns, activity.startedAt);
+      (activity.promptId && promptNumbers.get(activity.promptId)) ||
+      promptNumberAt(detail.prompts, activity.startedAt);
     buckets.set(number, [...(buckets.get(number) ?? []), activity]);
   }
 
-  const numbers = [0, ...detail.turns.map((_, index) => index + 1)];
-  return numbers.flatMap((turnNumber) => {
-    const turn = detail.turns[turnNumber - 1];
-    const items = buckets.get(turnNumber) ?? [];
-    if (!turn && items.length === 0) return [];
+  const numbers = [0, ...detail.prompts.map((_, index) => index + 1)];
+  return numbers.flatMap((promptNumber) => {
+    const prompt = detail.prompts[promptNumber - 1];
+    const items = buckets.get(promptNumber) ?? [];
+    if (!prompt && items.length === 0) return [];
 
-    return [groupOf(turnNumber, turn, items)];
+    return [groupOf(promptNumber, prompt, items)];
   });
 }
 
-function turnNumberAt(turns: SessionTurn[], time: number): number {
+function promptNumberAt(prompts: SessionPrompt[], time: number): number {
   let number = 0;
-  turns.forEach((turn, index) => {
-    if (turn.startedAt <= time) number = index + 1;
+  prompts.forEach((prompt, index) => {
+    if (prompt.startedAt <= time) number = index + 1;
   });
   return number;
 }
 
 function groupOf(
-  turnNumber: number,
-  turn: SessionTurn | undefined,
+  promptNumber: number,
+  prompt: SessionPrompt | undefined,
   items: SessionActivity[],
 ): TimelineGroup {
   const times = [
-    ...(turn ? [turn.startedAt, turn.endedAt] : []),
+    ...(prompt ? [prompt.startedAt, prompt.endedAt] : []),
     ...items.flatMap((item) => [item.startedAt, item.endedAt]),
   ];
 
   return {
-    key: turn ? turn.id : `lead-${turnNumber}`,
-    turnNumber,
+    key: prompt ? prompt.id : `lead-${promptNumber}`,
+    promptNumber,
     startedAt: Math.min(...times),
     endedAt: Math.max(...times),
-    requests: turn?.requests ?? 0,
-    input: turn?.input ?? 0,
-    output: turn?.output ?? 0,
+    requests: prompt?.requests ?? 0,
+    input: prompt?.input ?? 0,
+    output: prompt?.output ?? 0,
     skills: items.filter((item) => item.kind === 'skill').length,
     activities: [...items].sort((a, b) => a.startedAt - b.startedAt),
   };
@@ -136,7 +136,7 @@ function describe(item: SessionActivity): string {
   return parts.join(' · ');
 }
 
-// Flattens turn groups into rows. Offsets are measured from the session start, so the table reads as a sequence.
+// Flattens prompt groups into rows. Offsets are measured from the session start, so the table reads as a sequence.
 export function timelineRows(
   groups: TimelineGroup[],
   sessionStart: number,
@@ -144,7 +144,7 @@ export function timelineRows(
   return groups.flatMap((group) =>
     group.activities.map((activity) => ({
       id: activity.id,
-      turnNumber: group.turnNumber,
+      promptNumber: group.promptNumber,
       kind: activity.kind,
       name: activity.name,
       label: displayName(activity),
@@ -156,23 +156,23 @@ export function timelineRows(
   );
 }
 
-// A turn is a parent row whose children are its activity rows, so the table can expand and collapse it.
-export type TurnNode = {
+// A prompt is a parent row whose children are its activity rows, so the table can expand and collapse it.
+export type PromptNode = {
   id: string;
-  turnNumber: number;
+  promptNumber: number;
   subRows: TimelineRow[];
 };
 
-export function timelineTree(rows: TimelineRow[]): TurnNode[] {
-  const turns = new Map<number, TimelineRow[]>();
+export function timelineTree(rows: TimelineRow[]): PromptNode[] {
+  const prompts = new Map<number, TimelineRow[]>();
   for (const row of rows)
-    turns.set(row.turnNumber, [...(turns.get(row.turnNumber) ?? []), row]);
+    prompts.set(row.promptNumber, [...(prompts.get(row.promptNumber) ?? []), row]);
 
-  return [...turns]
+  return [...prompts]
     .sort(([a], [b]) => a - b)
-    .map(([turnNumber, subRows]) => ({
-      id: `turn-${turnNumber}`,
-      turnNumber,
+    .map(([promptNumber, subRows]) => ({
+      id: `prompt-${promptNumber}`,
+      promptNumber,
       subRows,
     }));
 }
@@ -181,8 +181,8 @@ export function isFlagged(status: ActivityStatus): boolean {
   return status === 'failure' || status === 'blocked';
 }
 
-export function turnHeading(turnNumber: number): string {
-  return turnNumber === 0 ? 'Before the first turn' : `Turn ${turnNumber}`;
+export function promptHeading(promptNumber: number): string {
+  return promptNumber === 0 ? 'Before the first prompt' : `Prompt ${promptNumber}`;
 }
 
 function countOf(detail: SessionDetail, kind: SessionActivity['kind']) {
@@ -200,13 +200,13 @@ export function attentionNotes(
 ): AttentionNote[] {
   const notes: AttentionNote[] = [];
 
-  const heavyTurns = groups.filter(
-    (group) => group.skills >= skillsPerTurnWarning,
+  const heavyPrompts = groups.filter(
+    (group) => group.skills >= skillsPerPromptWarning,
   );
-  if (heavyTurns.length > 0)
+  if (heavyPrompts.length > 0)
     notes.push({
       tone: 'warning',
-      text: `${plural(heavyTurns.length, 'turn', 'turns')} activated ${skillsPerTurnWarning}+ skills at once. Each one adds context.`,
+      text: `${plural(heavyPrompts.length, 'prompt', 'prompts')} activated ${skillsPerPromptWarning}+ skills at once. Each one adds context.`,
     });
 
   const rules = new Set(countOf(detail, 'rule').map((item) => item.name));

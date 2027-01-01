@@ -49,13 +49,15 @@ export function config(env: NodeJS.ProcessEnv = process.env) {
 
     memoryEnabled: !off(env.HSTACK_MEMORY),
     telemetryEnabled: !off(env.HSTACK_TELEMETRY),
-    telemetryRetentionDays: integer(
-      env.HSTACK_TELEMETRY_RETENTION_DAYS,
-      90,
-      1,
-      3650,
-    ),
+    // Raw OTLP records and transcript lines keep prompts and responses, so they expire sooner than the derived data.
+    sourceRetentionDays: integer(env.HSTACK_SOURCE_RETENTION_DAYS, 30, 1, 3650),
+    usageRetentionDays: integer(env.HSTACK_USAGE_RETENTION_DAYS, 365, 1, 3650),
 
+    // Claude Code writes one JSONL transcript per session under this directory.
+    claudeProjectsDir: join(
+      env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'),
+      'projects',
+    ),
     recordPrompts: env.HSTACK_CAPTURE_PROMPTS === '1',
     retentionDays: integer(env.HSTACK_RETENTION_DAYS, 30, 1, 3650),
   };

@@ -23,14 +23,14 @@ export type SessionActivity = {
   kind: ActivityKind;
   name: string;
   detail: string | null;
-  turnId: string | null;
+  promptId: string | null;
   status: ActivityStatus;
   startedAt: number;
   endedAt: number;
   durationMs: number | null;
 };
 
-export type SessionTurn = {
+export type SessionPrompt = {
   id: string;
   startedAt: number;
   endedAt: number;
@@ -46,6 +46,6 @@ export type SessionDetail = {
   startedAt: number | null;
   endedAt: number | null;
   totals: { requests: number; input: number; output: number };
-  turns: SessionTurn[];
+  prompts: SessionPrompt[];
   activities: SessionActivity[];
 };

@@ -37,7 +37,7 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
       )}
       <div className="mx-auto max-w-350 p-4 lg:p-6">
         <h2 className="mb-4 text-xl font-semibold tracking-tight">
-          Sessions and turns
+          Sessions and prompts
         </h2>
         <MetricCards usage={usage} />
         <Section title="Sessions">
@@ -55,14 +55,14 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
           />
         </Section>
         <Section
-          title="Turns"
-          description="A turn is one user prompt and everything Claude does in response, including tool calls, until it waits for the next prompt."
+          title="Prompts"
+          description="A prompt is one user message and everything Claude does in response, including tool calls, until it waits for the next message."
         >
           <DataTable
-            rows={(usage?.turns ?? []).map(withSessionLabel)}
+            rows={(usage?.prompts ?? []).map(withSessionLabel)}
             columns={[
               'title',
-              'turn_id',
+              'prompt_id',
               'requests',
               'total',
               'last_recorded_at',
@@ -77,7 +77,6 @@ export function SessionsScreen({ filters }: { filters: UsageFilters }) {
               'recorded_at',
               'model',
               'query_source',
-              'skill_name',
               'input_tokens',
               'output_tokens',
               'cache_read_tokens',

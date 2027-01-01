@@ -19,7 +19,7 @@ function activity(
     kind: 'tool',
     name: 'Bash',
     detail: null,
-    turnId: 'turn-1',
+    promptId: 'prompt-1',
     status: 'success',
     startedAt: 0,
     endedAt: 0,
@@ -36,9 +36,9 @@ function detail(activities: SessionActivity[]): SessionDetail {
     startedAt: 0,
     endedAt: 100,
     totals: { requests: 2, input: 10, output: 5 },
-    turns: [
+    prompts: [
       {
-        id: 'turn-1',
+        id: 'prompt-1',
         startedAt: 0,
         endedAt: 100,
         requests: 2,
@@ -50,21 +50,21 @@ function detail(activities: SessionActivity[]): SessionDetail {
   };
 }
 
-test('activity goes to its turn, and an activity without a turn goes to the turn active at that time', () => {
+test('activity goes to its prompt, and an activity without a prompt goes to the prompt active at that time', () => {
   const session: SessionDetail = {
     ...detail([
       activity({ id: 'tool', startedAt: 5, endedAt: 9, durationMs: 4 }),
       activity({
         id: 'rule',
         kind: 'rule',
-        turnId: null,
+        promptId: null,
         startedAt: 3,
         endedAt: 3,
       }),
     ]),
-    turns: [
+    prompts: [
       {
-        id: 'turn-1',
+        id: 'prompt-1',
         startedAt: 0,
         endedAt: 50,
         requests: 1,
@@ -72,7 +72,7 @@ test('activity goes to its turn, and an activity without a turn goes to the turn
         output: 1,
       },
       {
-        id: 'turn-2',
+        id: 'prompt-2',
         startedAt: 60,
         endedAt: 100,
         requests: 1,
@@ -84,7 +84,7 @@ test('activity goes to its turn, and an activity without a turn goes to the turn
 
   const groups = groupTimeline(session);
 
-  expect(groups.map((group) => group.turnNumber)).toEqual([1, 2]);
+  expect(groups.map((group) => group.promptNumber)).toEqual([1, 2]);
   expect(groups[0]!.activities.map((item) => item.id)).toEqual([
     'rule',
     'tool',
@@ -92,12 +92,12 @@ test('activity goes to its turn, and an activity without a turn goes to the turn
   expect(groups[1]!.activities).toEqual([]);
 });
 
-test('instant activity before the first turn forms a lead group', () => {
+test('instant activity before the first prompt forms a lead group', () => {
   const session = detail([
     activity({
       id: 'rule',
       kind: 'rule',
-      turnId: null,
+      promptId: null,
       startedAt: -5,
       endedAt: -5,
     }),
@@ -105,11 +105,11 @@ test('instant activity before the first turn forms a lead group', () => {
 
   const groups = groupTimeline(session);
 
-  expect(groups[0]!.turnNumber).toBe(0);
+  expect(groups[0]!.promptNumber).toBe(0);
   expect(groups[0]!.activities.map((item) => item.id)).toEqual(['rule']);
 });
 
-test('each activity is one table row, in turn order, with times measured from the session start', () => {
+test('each activity is one table row, in prompt order, with times measured from the session start', () => {
   const session = detail([
     activity({
       id: 'a',
@@ -131,7 +131,7 @@ test('each activity is one table row, in turn order, with times measured from th
       id: 'r',
       kind: 'rule',
       name: '/rules/x.md',
-      turnId: null,
+      promptId: null,
       startedAt: -5,
       endedAt: -5,
     }),
@@ -140,7 +140,7 @@ test('each activity is one table row, in turn order, with times measured from th
   expect(timelineRows(groupTimeline(session), -5)).toEqual([
     {
       id: 'r',
-      turnNumber: 0,
+      promptNumber: 0,
       kind: 'rule',
       name: '/rules/x.md',
       label: 'x.md',
@@ -151,7 +151,7 @@ test('each activity is one table row, in turn order, with times measured from th
     },
     {
       id: 'a',
-      turnNumber: 1,
+      promptNumber: 1,
       kind: 'agent',
       name: 'Explore',
       label: 'Explore',
@@ -162,7 +162,7 @@ test('each activity is one table row, in turn order, with times measured from th
     },
     {
       id: 'b',
-      turnNumber: 1,
+      promptNumber: 1,
       kind: 'agent',
       name: 'Plan',
       label: 'Plan',
@@ -180,7 +180,7 @@ test('only failed and blocked statuses are flagged', () => {
   ).toEqual([true, true, false, false]);
 });
 
-test('warns when a turn activates three or more skills, and stays quiet otherwise', () => {
+test('warns when a prompt activates three or more skills, and stays quiet otherwise', () => {
   const skills = ['a', 'b', 'c'].map((id) =>
     activity({ id, kind: 'skill', startedAt: 1, endedAt: 1 }),
   );
@@ -190,7 +190,7 @@ test('warns when a turn activates three or more skills, and stays quiet otherwis
   expect(attentionNotes(heavy, groupTimeline(heavy))).toEqual([
     {
       tone: 'warning',
-      text: '1 turn activated 3+ skills at once. Each one adds context.',
+      text: '1 prompt activated 3+ skills at once. Each one adds context.',
     },
   ]);
   expect(attentionNotes(quiet, groupTimeline(quiet))).toEqual([]);
@@ -218,10 +218,10 @@ test('formats durations for a timeline bar', () => {
   expect(formatDuration(125_000)).toBe('2m 05s');
 });
 
-test('timelineTree puts each activity under its turn, with turns in order and activities in the given order', () => {
-  const row = (id: string, turnNumber: number) => ({
+test('timelineTree puts each activity under its prompt, with prompts in order and activities in the given order', () => {
+  const row = (id: string, promptNumber: number) => ({
     id,
-    turnNumber,
+    promptNumber,
     kind: 'tool' as const,
     name: 'Bash',
     label: 'Bash',
@@ -232,13 +232,13 @@ test('timelineTree puts each activity under its turn, with turns in order and ac
   });
 
   expect(
-    timelineTree([row('x', 2), row('a', 1), row('b', 1)]).map((turn) => [
-      turn.id,
-      turn.turnNumber,
-      turn.subRows.map((item) => item.id),
+    timelineTree([row('x', 2), row('a', 1), row('b', 1)]).map((prompt) => [
+      prompt.id,
+      prompt.promptNumber,
+      prompt.subRows.map((item) => item.id),
     ]),
   ).toEqual([
-    ['turn-1', 1, ['a', 'b']],
-    ['turn-2', 2, ['x']],
+    ['prompt-1', 1, ['a', 'b']],
+    ['prompt-2', 2, ['x']],
   ]);
 });
