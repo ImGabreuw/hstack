@@ -87,20 +87,20 @@ function Title({ detector }: { detector: ReportDetector }) {
   return (
     <span className="flex items-center gap-2 text-sm">
       <Icon
-        className={`size-4 shrink-0 ${flagged ? 'text-warning' : 'text-muted-foreground'}`}
+        className={`size-4 shrink-0 ${flagged ? 'text-primary' : 'text-muted-foreground'}`}
         name={detectorIcons[detector.name]}
       />
       <span className="min-w-0 flex-1 truncate font-medium">
         {detectors[detector.name].label}
       </span>
       {flagged ? (
-        <span className="rounded-full bg-warning/15 px-2 text-xs font-semibold tabular-nums">
+        <span className="rounded-full bg-primary/15 px-2 text-xs font-semibold tabular-nums">
           {fmt(detector.findings)}
           <span className="sr-only"> findings</span>
         </span>
       ) : (
         <>
-          <Icon className="size-4 text-success" name="ok" />
+          <Icon className="size-4 text-primary" name="ok" />
           <span className="sr-only">No findings</span>
         </>
       )}
@@ -116,7 +116,7 @@ function Bar({ tokens, largest }: { tokens: number; largest: number }) {
         className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
       >
         <span
-          className="block h-full min-w-1 rounded-full bg-warning"
+          className="block h-full min-w-1 rounded-full bg-primary"
           style={{ width: `${(tokens / largest) * 100}%` }}
         />
       </span>

@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table.tsx';
+import { tableShellClass } from '../../components/data-table-parts.tsx';
 import { fmt } from '../../types.ts';
 import { compact, evidenceLabel } from './format.ts';
 
@@ -37,44 +38,46 @@ export function FindingsTable({ findings }: { findings: ReportFinding[] }) {
   );
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          {hasSession && <TableHead>Session</TableHead>}
-          {hasComponent && <TableHead>Component</TableHead>}
-          <TableHead className="text-right">Times</TableHead>
-          {hasTokens && <TableHead className="text-right">Tokens</TableHead>}
-          <TableHead>Evidence</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {findings.map((finding) => (
-          <TableRow key={finding.findingId}>
-            {hasSession && (
-              <TableCell className="max-w-64 truncate">
-                <SessionLink finding={finding} />
-              </TableCell>
-            )}
-            {hasComponent && (
-              <TableCell>{finding.componentName ?? '—'}</TableCell>
-            )}
-            <TableCell className="text-right tabular-nums">
-              {fmt(finding.occurrences)}
-            </TableCell>
-            {hasTokens && (
-              <TableCell className="text-right tabular-nums">
-                {finding.estimatedTokens === null
-                  ? '—'
-                  : compact(finding.estimatedTokens)}
-              </TableCell>
-            )}
-            <TableCell className="min-w-56 whitespace-normal">
-              <Evidence evidence={finding.evidence} />
-            </TableCell>
+    <div className={tableShellClass}>
+      <Table>
+        <TableHeader className="bg-secondary">
+          <TableRow>
+            {hasSession && <TableHead>Session</TableHead>}
+            {hasComponent && <TableHead>Component</TableHead>}
+            <TableHead className="text-right">Times</TableHead>
+            {hasTokens && <TableHead className="text-right">Tokens</TableHead>}
+            <TableHead>Evidence</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {findings.map((finding) => (
+            <TableRow key={finding.findingId}>
+              {hasSession && (
+                <TableCell className="max-w-64 truncate">
+                  <SessionLink finding={finding} />
+                </TableCell>
+              )}
+              {hasComponent && (
+                <TableCell>{finding.componentName ?? '—'}</TableCell>
+              )}
+              <TableCell className="text-right tabular-nums">
+                {fmt(finding.occurrences)}
+              </TableCell>
+              {hasTokens && (
+                <TableCell className="text-right tabular-nums">
+                  {finding.estimatedTokens === null
+                    ? '—'
+                    : compact(finding.estimatedTokens)}
+                </TableCell>
+              )}
+              <TableCell className="min-w-56 whitespace-normal">
+                <Evidence evidence={finding.evidence} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 

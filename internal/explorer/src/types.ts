@@ -1,5 +1,10 @@
 import { detectorNames } from '@hstack/contracts/findings';
-import type { Histogram, Report, ReportDetector, ReportFinding } from '@hstack/contracts/report';
+import type {
+  Histogram,
+  Report,
+  ReportDetector,
+  ReportFinding,
+} from '@hstack/contracts/report';
 import {
   graphEdgeTypes,
   graphNodeTypes,
@@ -14,12 +19,9 @@ import {
   type SessionPrompt,
 } from '@hstack/contracts/session';
 export type { Usage, UsageRow } from '@hstack/contracts/usage';
-export type {
-  SessionDetail,
-  SessionActivity,
-} from '@hstack/contracts/session';
+export type { SessionDetail, SessionActivity } from '@hstack/contracts/session';
 
-const numberFormatter = new Intl.NumberFormat('pt-BR', {
+const numberFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -114,7 +116,8 @@ export function parseReport(value: unknown): Report {
   if (!isRecord(value) || !Array.isArray(value.detectors)) {
     throw new Error('Invalid report response');
   }
-  if (!value.detectors.every(isReportDetector)) throw new Error('Invalid report response');
+  if (!value.detectors.every(isReportDetector))
+    throw new Error('Invalid report response');
 
   return value as Report;
 }

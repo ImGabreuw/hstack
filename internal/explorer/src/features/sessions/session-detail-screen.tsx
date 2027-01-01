@@ -17,7 +17,11 @@ import {
 } from '../../hooks/use-polling-resource.ts';
 import { Button } from '../../components/ui/button.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
+import { MetricGrid } from '../shared/metric-cards.tsx';
+import { pageClass } from '../shared/page.tsx';
+import { Section } from '../shared/section.tsx';
 import { useExplorer } from '../shell/explorer-context.tsx';
+import { projectLabel, useUsage } from '../usage/use-usage.ts';
 import { activityStyle } from './activity-style.ts';
 import { ActivityTable } from './activity-table.tsx';
 import { SessionHeader } from './session-header.tsx';
@@ -31,40 +35,29 @@ function Totals({ detail }: { detail: SessionDetail }) {
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {metrics.map((metric) => (
-        <div
-          className="flex flex-col gap-1 rounded-lg border border-border bg-card p-4"
-          key={metric.label}
-        >
-          <dt className="text-xs text-muted-foreground">{metric.label}</dt>
-          <dd className="text-2xl font-semibold tabular-nums">
-            {fmt(metric.value)}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <MetricGrid
+      metrics={metrics.map(({ label, value }) => ({
+        label,
+        value: fmt(value),
+      }))}
+    />
   );
 }
 
 function AttentionPanel({ notes }: { notes: AttentionNote[] }) {
   if (notes.length === 0)
     return (
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="mb-4 text-sm text-muted-foreground" role="status">
         Nothing stands out in this session.
       </p>
     );
 
   return (
-    <section
-      aria-label="Points to review"
-      className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
-    >
-      <h3 className="text-sm font-medium">Points to review</h3>
+    <Section title="Points to review">
       <ul className="flex flex-col gap-2">
         {notes.map((note) => (
           <li
-            className={`flex items-start gap-2 text-sm ${note.tone === 'warning' ? 'text-chart-3' : 'text-muted-foreground'}`}
+            className={`flex items-start gap-2 text-sm ${note.tone === 'warning' ? 'text-primary' : 'text-muted-foreground'}`}
             key={note.text}
           >
             <Icon
@@ -75,7 +68,7 @@ function AttentionPanel({ notes }: { notes: AttentionNote[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -104,12 +97,14 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
     'Session unavailable',
   );
   const detail = resourceData(state);
+  // Only for the project's name: the session payload carries its id.
+  const { usage } = useUsage({ days: '90', project: '' });
 
   if (!detail) {
     const message = resourceMessage(state);
 
     return (
-      <div className="mx-auto max-w-6xl p-6">
+      <div className={pageClass}>
         <Button
           nativeButton={false}
           render={<Link href="/sessions" />}
@@ -137,15 +132,18 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
   const rows = timelineRows(groups, detail.startedAt ?? 0);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 lg:p-6">
-      <SessionHeader detail={detail} />
+    <div className={pageClass}>
+      <SessionHeader
+        detail={detail}
+        project={
+          detail.projectId === null
+            ? 'Unknown project'
+            : projectLabel(usage, detail.projectId)
+        }
+      />
       <Totals detail={detail} />
       <AttentionPanel notes={notes} />
-      <section aria-label="Timeline" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold">Timeline</h3>
-          <Legend />
-        </div>
+      <Section title="Timeline" aside={<Legend />}>
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground" role="status">
             No timeline activity was recorded for this session.
@@ -153,7 +151,7 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
         ) : (
           <ActivityTable rows={rows} />
         )}
-      </section>
+      </Section>
     </div>
   );
 }

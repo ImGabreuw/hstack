@@ -7,6 +7,7 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import type { UsageRow } from '@hstack/contracts/usage';
+import { formatDuration } from '../lib/session-timeline.ts';
 import { fmt, formatTimestamp } from '../types.ts';
 import {
   EmptyState,
@@ -35,8 +36,20 @@ type DataTableProps = {
   onSelect?: (row: UsageRow) => void;
 };
 
+// Headers that the column name alone does not spell well.
+const columnLabels: Record<string, string> = {
+  agent_name: 'Agent',
+  duration_ms: 'Duration',
+  kind: 'Type',
+  last_recorded_at: 'Last activity',
+  prompt_id: 'Prompt ID',
+  skill_name: 'Skill',
+  total: 'Total tokens',
+};
+
 function labelOf(column: string): string {
-  return column.replaceAll('_', ' ');
+  const words = column.replaceAll('_', ' ');
+  return columnLabels[column] ?? words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 // Columns named *_at hold epoch milliseconds. Rows keep the raw number so sorting compares instants, and only the cell formats it.
@@ -45,7 +58,11 @@ function isTimestamp(column: string): boolean {
 }
 
 function formatCell(column: string, value: unknown): string {
-  return isTimestamp(column) ? formatTimestamp(value) : fmt(value);
+  if (isTimestamp(column)) return formatTimestamp(value);
+  if (column === 'duration_ms' && typeof value === 'number')
+    return formatDuration(value);
+
+  return fmt(value);
 }
 
 export function DataTable({
@@ -119,11 +136,11 @@ export function DataTable({
                     {isPrimary ? (
                       <Button
                         aria-label={`Select ${fmt(value)}`}
-                        className="w-full justify-start font-normal"
+                        className="h-auto p-0 font-normal"
                         onClick={() => onSelect(row.original)}
                         size="sm"
                         type="button"
-                        variant="ghost"
+                        variant="link"
                       >
                         <FlexRender cell={cell} />
                       </Button>
@@ -137,9 +154,7 @@ export function DataTable({
           ))}
         </TableBody>
       </Table>
-      {rows.length === 0 && (
-        <EmptyState>No observations for this filter.</EmptyState>
-      )}
+      {rows.length === 0 && <EmptyState>No data in this window.</EmptyState>}
     </div>
   );
 }

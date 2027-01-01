@@ -4,56 +4,33 @@ import { CopyField } from '../../components/copy-field.tsx';
 import type { Counts } from '../../lib/collector-health.ts';
 import { formatDuration } from '../../lib/session-timeline.ts';
 import { fmt, formatTimestamp } from '../../types.ts';
+import { MetricGrid, type Metric } from '../shared/metric-cards.tsx';
 import { Section } from '../shared/section.tsx';
 import { useExplorer } from '../shell/explorer-context.tsx';
 
-function Stat({
-  label,
-  value,
-  note,
-  tone,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-  tone?: 'warning' | undefined;
-}) {
-  return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd
-        className={`text-2xl font-semibold tabular-nums ${tone === 'warning' ? 'text-warning' : ''}`}
-      >
-        {value}
-      </dd>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
-    </div>
-  );
-}
-
 // Shows "12 s ago" for recent arrivals and the clock time once it is over an hour old.
-function lastReceived(at: number | null, now: number): string {
-  if (at === null) return 'Nothing yet';
+function lastReceived(at: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - at) / 1000));
   if (seconds < 60) return `${seconds} s ago`;
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
   return formatTimestamp(at);
 }
 
-function signalStat(label: string, counts: Counts, now: number) {
+function signalMetric(label: string, counts: Counts, now: number): Metric {
   const rejected = counts.rejected > 0;
-  return (
-    <Stat
-      label={label}
-      value={fmt(counts.accepted)}
-      note={
-        rejected
-          ? `${fmt(counts.rejected)} rejected · ${lastReceived(counts.lastAcceptedAt, now)}`
-          : `Last ${lastReceived(counts.lastAcceptedAt, now).toLowerCase()}`
-      }
-      tone={rejected ? 'warning' : undefined}
-    />
-  );
+  const received =
+    counts.lastAcceptedAt === null
+      ? 'Nothing received'
+      : `Last ${lastReceived(counts.lastAcceptedAt, now)}`;
+
+  return {
+    label,
+    value: fmt(counts.accepted),
+    note: rejected
+      ? `${fmt(counts.rejected)} rejected · ${received}`
+      : received,
+    tone: rejected ? 'warning' : undefined,
+  };
 }
 
 // The panel shows the collector since its last start. Counters reset on restart.
@@ -88,20 +65,20 @@ export function CollectorHealthPanel() {
 
   const now = snapshot.checkedAt;
   return (
-    <Section title="Collector health">
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label="Uptime"
-          value={formatDuration(snapshot.uptimeSeconds * 1000)}
-        />
-        <Stat
-          label="Database failures"
-          value={fmt(snapshot.databaseFailures)}
-          tone={snapshot.databaseFailures > 0 ? 'warning' : undefined}
-        />
-        {signalStat('Logs received', snapshot.logs, now)}
-        {signalStat('Metrics received', snapshot.metrics, now)}
-      </dl>
-    </Section>
+    <MetricGrid
+      metrics={[
+        {
+          label: 'Collector uptime',
+          value: formatDuration(snapshot.uptimeSeconds * 1000),
+        },
+        {
+          label: 'Database failures',
+          value: fmt(snapshot.databaseFailures),
+          tone: snapshot.databaseFailures > 0 ? 'warning' : undefined,
+        },
+        signalMetric('Logs received', snapshot.logs, now),
+        signalMetric('Metrics received', snapshot.metrics, now),
+      ]}
+    />
   );
 }

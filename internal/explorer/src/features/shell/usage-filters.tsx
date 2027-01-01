@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { rangeDays, type UsageFilters } from '../../lib/filters.ts';
 import { selectClass } from '../../components/ui/input.tsx';
 import type { CollectorSnapshot } from '../../lib/collector-health.ts';
+import type { ProjectOption } from '../usage/use-usage.ts';
 import { useExplorer } from './explorer-context.tsx';
 
 function CollectorStatus({ snapshot }: { snapshot: CollectorSnapshot | null }) {
@@ -21,7 +22,7 @@ function CollectorStatus({ snapshot }: { snapshot: CollectorSnapshot | null }) {
 
   return (
     <span className="flex items-center gap-2">
-      <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+      <span aria-hidden className="size-2 rounded-full bg-success" />
       Collector healthy
     </span>
   );
@@ -33,7 +34,7 @@ export function UsageFilterBar({
   projects,
 }: {
   filters: UsageFilters;
-  projects: string[];
+  projects: ProjectOption[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -76,8 +77,8 @@ export function UsageFilterBar({
         >
           <option value="">All projects</option>
           {projects.map((project) => (
-            <option key={project} value={project}>
-              {project}
+            <option key={project.id} value={project.id}>
+              {project.label}
             </option>
           ))}
         </select>

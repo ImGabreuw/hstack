@@ -110,10 +110,10 @@ function Findings({ messages }: { messages: string[] }) {
     <ul className="mt-3 flex flex-col gap-1">
       {messages.map((message) => (
         <li
-          className="flex gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-xs"
+          className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 px-2 py-1.5 text-xs"
           key={message}
         >
-          <Icon className="size-3.5 shrink-0 text-amber-600" name="alert" />
+          <Icon className="size-3.5 shrink-0 text-warning" name="alert" />
           <span className="wrap-break-word min-w-0">{message}</span>
         </li>
       ))}

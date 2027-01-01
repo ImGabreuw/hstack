@@ -57,7 +57,7 @@ export function SortableHead<
     >
       {header.column.getCanSort() ? (
         <Button
-          className={`-ml-2.5 font-medium ${numeric ? 'justify-end' : ''}`}
+          className={`font-medium ${numeric ? '-mr-2.5 justify-end' : '-ml-2.5'}`}
           onClick={header.column.getToggleSortingHandler()}
           size="sm"
           type="button"
